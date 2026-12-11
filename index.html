@@ -1,1 +1,2790 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আমার প্রথম কোডিং বই — Junior Coders Level 1</title>
+  <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali for clean kid-friendly Bangla typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (XLSX) for Cross-Platform Windows & Android Excel Save/Load -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              sky: '#E0F2FE',
+              blue: '#0284C7',
+              navy: '#0C4A6E',
+              sun: '#FACC15',
+              amber: '#F59E0B',
+              mint: '#DCFCE7',
+              emerald: '#10B981',
+              coral: '#FB7185',
+              purple: '#8B5CF6',
+              cream: '#FFFDF7'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      background-color: #F4F9FF;
+      background-image: radial-gradient(#BAE6FD 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    input, textarea {
+      user-select: text;
+    }
+
+    /* Tactile 3D Kid-Friendly Button Styles */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2) !important;
+    }
+
+    /* Playful Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes spriteHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-38px) scale(1.08); }
+      70% { transform: translateY(-10px) scale(0.96); }
+    }
+    .animate-hop {
+      animation: spriteHop 0.7s ease-in-out;
+    }
+
+    @keyframes spriteDance {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.1); }
+      50% { transform: rotate(12deg) scale(1.1); }
+      75% { transform: rotate(-8deg) scale(1.05); }
+    }
+    .animate-dance {
+      animation: spriteDance 0.8s ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E0F2FE;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #7DD3FC;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38BDF8;
+    }
+
+    /* Print Certificate Styling */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-area, #certificate-print-area * {
+        visibility: visible;
+      }
+      #certificate-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 8px double #0284C7 !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Hidden File Input for Loading Saved Excel File (Windows & Android Compatible) -->
+  <input type="file" id="load-excel-input" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" onchange="importFromExcel(event)" />
+
+  <!-- Confetti / Star Celebration Overlay -->
+  <div id="celebration-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- Custom Kid-Friendly Toast / Message Box (Replaces alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 max-w-sm transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-content" class="bg-white border-4 border-sky-400 rounded-3xl shadow-2xl p-4 flex items-center gap-3">
+      <div id="toast-icon" class="text-3xl">🌟</div>
+      <div>
+        <div id="toast-title" class="font-bold text-sky-900 text-lg leading-tight">দারুণ!</div>
+        <div id="toast-msg" class="text-slate-600 text-sm font-medium">তুমি সফল হয়েছ!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION & STUDENT PROFILE BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-4 border-sky-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand & Mini Robot Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="selectChapter(0)">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 p-1.5 shadow-md flex items-center justify-center border-2 border-sky-200">
+          <!-- Mini Robot SVG Icon -->
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <rect x="14" y="18" width="36" height="30" rx="8" fill="#FFFFFF" stroke="#0C4A6E" stroke-width="3"/>
+            <line x1="32" y1="6" x2="32" y2="18" stroke="#0C4A6E" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="6" r="4" fill="#FACC15" stroke="#0C4A6E" stroke-width="2"/>
+            <circle cx="24" cy="31" r="4.5" fill="#0284C7"/>
+            <circle cx="40" cy="31" r="4.5" fill="#0284C7"/>
+            <path d="M24 41 Q32 46 40 41" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold tracking-wider text-sky-600 uppercase">VIBE CODING WITH AI</div>
+          <h1 class="text-base sm:text-xl font-extrabold text-sky-950 leading-none">আমার প্রথম কোডিং বই <span class="hidden md:inline text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-300">Level 1: ৬–৯ বছর</span></h1>
+        </div>
+      </div>
+
+      <!-- Student Quick Inputs & Action Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Student Name Quick Pill -->
+        <div class="hidden lg:flex items-center bg-sky-50 border-2 border-sky-200 rounded-2xl px-2.5 py-1 gap-1.5">
+          <span class="text-sm font-bold text-sky-800">🧑‍🎓 নাম:</span>
+          <input id="header-student-name" type="text" placeholder="তোমার নাম লেখো" class="bg-transparent text-sm font-bold text-sky-950 w-28 focus:outline-none placeholder:text-sky-400" oninput="updateStudentProfile()" />
+        </div>
+
+        <!-- SAVE TO EXCEL BUTTON -->
+        <button onclick="exportToExcel()" class="btn-3d flex items-center gap-1 bg-sky-500 hover:bg-sky-400 text-white font-extrabold px-3 py-1.5 rounded-2xl border-2 border-sky-700 shadow-[0_3px_0_#0369A1] text-xs sm:text-sm" title="তোমার কাজ Excel ফাইলে সেভ করো">
+          <span>💾</span>
+          <span>সেভ</span>
+        </button>
+
+        <!-- LOAD FROM EXCEL BUTTON -->
+        <button onclick="triggerLoadExcel()" class="btn-3d flex items-center gap-1 bg-teal-500 hover:bg-teal-400 text-white font-extrabold px-3 py-1.5 rounded-2xl border-2 border-teal-700 shadow-[0_3px_0_#0F766E] text-xs sm:text-sm" title="আগের সেভ করা Excel ফাইল লোড করো">
+          <span>📂</span>
+          <span>লোড</span>
+        </button>
+
+        <!-- Total Stars Counter -->
+        <button onclick="openModal('progress-modal')" class="btn-3d flex items-center gap-1 bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-amber-950 font-extrabold px-2.5 sm:px-3 py-1.5 rounded-2xl border-2 border-amber-500 shadow-[0_3px_0_#D97706] text-xs sm:text-base" title="তোমার অর্জিত তারা ও অগ্রগতি দেখো">
+          <span class="text-base sm:text-lg">⭐</span>
+          <span id="total-stars-display">0</span>
+          <span class="hidden md:inline text-xs font-bold">তারা</span>
+        </button>
+
+        <!-- Dictionary Button -->
+        <button onclick="openModal('dictionary-modal')" class="btn-3d flex items-center gap-1 bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold px-2.5 sm:px-3 py-1.5 rounded-2xl border-2 border-purple-300 shadow-[0_3px_0_#C084FC] text-xs sm:text-sm" title="কোডার শব্দভান্ডার">
+          <span>📖</span>
+          <span class="hidden sm:inline">শব্দভান্ডার</span>
+        </button>
+
+        <!-- Sound Toggle Button -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="btn-3d flex items-center gap-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold px-2.5 sm:px-3 py-1.5 rounded-2xl border-2 border-emerald-400 shadow-[0_3px_0_#34D399] text-xs sm:text-sm" title="শব্দ চালু বা বন্ধ করো">
+          <span id="sound-icon" class="text-base">🔊</span>
+          <span id="sound-label" class="hidden md:inline">শব্দ চালু</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CHAPTER PILL NAVIGATION BAR -->
+    <nav class="bg-sky-50/90 border-t border-sky-200 py-2 px-3 overflow-x-auto">
+      <div id="chapter-nav-container" class="max-w-7xl mx-auto flex items-center gap-2 min-w-max">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+    <div id="chapter-content-area" class="animate-pop">
+      <!-- Active Chapter Content Rendered Here -->
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t-2 border-sky-200 py-4 px-4 text-center text-sm text-slate-600 mt-8">
+    <p class="font-bold text-sky-900">শিখি • খেলি • ভাবি • তৈরি করি — Coding শুরু হোক আনন্দের সঙ্গে! 🚀</p>
+    <p class="text-xs text-slate-500 mt-1">VIBE CODING WITH AI • আমার প্রথম কোডিং বই (Level 1: Junior Coders)</p>
+  </footer>
+
+  <!-- MODAL 1: CODER DICTIONARY (কোডার শব্দভান্ডার) -->
+  <div id="dictionary-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border-4 border-purple-400 rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-purple-500 to-indigo-600 p-4 sm:p-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">📖</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">আমার কোডার শব্দভান্ডার</h2>
+            <p class="text-purple-100 text-xs sm:text-sm">শব্দে ক্লিক করলে মিষ্টি সুর বাজবে ও অর্থ দেখাবে!</p>
+          </div>
+        </div>
+        <button onclick="closeModal('dictionary-modal')" class="bg-white/20 hover:bg-white/30 text-white rounded-2xl w-10 h-10 font-extrabold text-xl flex items-center justify-center">✕</button>
+      </div>
+      <div id="dictionary-list" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 bg-purple-50/40">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LEARNING PROGRESS & RATINGS (আমার শেখার অগ্রগতি) -->
+  <div id="progress-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-amber-400 to-orange-500 p-4 sm:p-5 text-amber-950 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🏆</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">আমার শেখার অগ্রগতি ও তারা</h2>
+            <p class="text-amber-900 text-xs sm:text-sm font-semibold">প্রতিটি ক্লাসের অনুশীলন শেষ করে তারা অর্জন করো এবং নিজেকে রেটিং দাও!</p>
+          </div>
+        </div>
+        <button onclick="closeModal('progress-modal')" class="bg-white/40 hover:bg-white/60 text-amber-950 rounded-2xl w-10 h-10 font-extrabold text-xl flex items-center justify-center">✕</button>
+      </div>
+      <div id="progress-modal-body" class="p-4 sm:p-6 overflow-y-auto space-y-4 bg-amber-50/30">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. WEB AUDIO API SOUND ENGINE (Synthesized Kid-Friendly Sounds)
+       ========================================================================== */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.18) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Audio playback prevented or unavailable
+        }
+      },
+
+      click() {
+        this.playTone(520, 'sine', 0.08, 0, 0.14);
+      },
+
+      snap() {
+        this.playTone(380, 'triangle', 0.07, 0, 0.18);
+        this.playTone(640, 'triangle', 0.09, 0.05, 0.18);
+      },
+
+      keyPress() {
+        this.playTone(440 + Math.random() * 140, 'sine', 0.06, 0, 0.1);
+      },
+
+      step() {
+        this.playTone(300, 'triangle', 0.09, 0, 0.15);
+      },
+
+      correct() {
+        this.playTone(523.25, 'sine', 0.14, 0, 0.2);      // C5
+        this.playTone(659.25, 'sine', 0.14, 0.09, 0.2);   // E5
+        this.playTone(783.99, 'sine', 0.25, 0.18, 0.22);  // G5
+      },
+
+      wrong() {
+        this.playTone(260, 'sawtooth', 0.16, 0, 0.12);
+        this.playTone(210, 'sawtooth', 0.22, 0.12, 0.12);
+      },
+
+      starBurst() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.22, idx * 0.08, 0.2);
+        });
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      const btn = document.getElementById('sound-toggle-btn');
+      if (SoundFX.enabled) {
+        SoundFX.correct();
+        icon.textContent = '🔊';
+        label.textContent = 'শব্দ চালু';
+        btn.className = 'btn-3d flex items-center gap-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold px-2.5 sm:px-3 py-1.5 rounded-2xl border-2 border-emerald-400 shadow-[0_3px_0_#34D399] text-xs sm:text-sm';
+        showToast('🔊 শব্দ চালু হয়েছে!', 'এখন সব খেলায় মজার শব্দ শুনতে পাবে।');
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'শব্দ বন্ধ';
+        btn.className = 'btn-3d flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 sm:px-3 py-1.5 rounded-2xl border-2 border-slate-300 shadow-[0_3px_0_#CBD5E1] text-xs sm:text-sm';
+      }
+    }
+
+    /* ==========================================================================
+       2. VISUAL CELEBRATION & TOAST FEEDBACK HELPERS
+       ========================================================================== */
+    function showToast(title, msg, icon = '🌟') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 3500);
+    }
+
+    function launchStarConfetti() {
+      const layer = document.getElementById('celebration-layer');
+      const emojis = ['⭐', '🌟', '🎉', '✨', '🚀', '🎈'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.position = 'fixed';
+        el.style.left = Math.random() * 95 + 'vw';
+        el.style.top = '-30px';
+        el.style.fontSize = (20 + Math.random() * 18) + 'px';
+        el.style.transition = `transform ${1.4 + Math.random() * 1.2}s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 1.8s ease`;
+        el.style.zIndex = '9999';
+        layer.appendChild(el);
+
+        requestAnimationFrame(() => {
+          el.style.transform = `translateY(${95 + Math.random() * 15}vh) rotate(${Math.random() * 360}deg)`;
+          el.style.opacity = '0';
+        });
+
+        setTimeout(() => el.remove(), 2600);
+      }
+    }
+
+    /* ==========================================================================
+       3. APP STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = 'junior_coders_level1_bangla_v1';
+
+    const defaultState = {
+      currentChapter: 0,
+      studentName: '',
+      studentBatch: '',
+      studentDate: new Date().toLocaleDateString('bn-BD'),
+      earnedTasks: {},      // e.g., { 'c1_parts': true, 'c1_safety': true }
+      selfRatings: {},      // e.g., { 1: 4, 2: 3 }
+      selfChecks: {},       // e.g., { '1_0': true }
+      projectPlan: {
+        type: 'অ্যানিমেশন (Animation)',
+        title: '',
+        what: '',
+        who: '',
+        step1: '',
+        step2: '',
+        step3: '',
+        test: '',
+        improve: ''
+      },
+      reflection: {
+        favorite: '',
+        proud: '',
+        hardButDid: '',
+        nextTime: ''
+      },
+      customQuiz: {
+        q1: 'কোন যন্ত্র দিয়ে কম্পিউটারে অক্ষর লেখা হয়?',
+        q1OptA: 'কিবোর্ড (Keyboard)',
+        q1OptB: 'মাউস (Mouse)',
+        q1Ans: 'A',
+        q2: 'ভুল খুঁজে ঠিক করাকে কোডিংয়ে কী বলে?',
+        q2OptA: 'Debugging',
+        q2OptB: 'Painting',
+        q2Ans: 'A'
+      }
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return { ...defaultState, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      updateStarsDisplay();
+    }
+
+    /* ==========================================================================
+       3B. EXCEL (.XLSX) SAVE & LOAD ENGINE FOR WINDOWS & ANDROID
+       ========================================================================== */
+    function exportToExcel() {
+      SoundFX.click();
+      if (typeof XLSX === 'undefined') {
+        showToast('ইন্টারনেট প্রয়োজন!', 'Excel ফাইল তৈরি করতে অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করো।', '⚠️');
+        return;
+      }
+
+      try {
+        const wb = XLSX.utils.book_new();
+
+        // Sheet 1: Student Summary (Human-readable for Teacher/Parents)
+        const summaryRows = [
+          ['আমার প্রথম কোডিং বই — Junior Coders Level 1 (Activity Report)'],
+          [''],
+          ['Field', 'Value'],
+          ['Student Name (শিক্ষার্থীর নাম)', appState.studentName || 'Junior Coder'],
+          ['Batch (ব্যাচ)', appState.studentBatch || 'Level 1'],
+          ['Date (তারিখ)', appState.studentDate || new Date().toLocaleDateString('bn-BD')],
+          ['Total Stars Earned (মোট তারা)', `${getTotalStars()} / 14`],
+          ['Saved Timestamp', new Date().toLocaleString()]
+        ];
+        const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+        wsSummary['!cols'] = [{ wch: 34 }, { wch: 36 }];
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Student_Summary');
+
+        // Sheet 2: Chapter Progress, Tasks & Ratings
+        const taskRows = [
+          ['Class', 'Chapter Title', 'Task ID', 'Task Status', 'Self Rating (1-4)', 'Self Check 1', 'Self Check 2', 'Self Check 3']
+        ];
+        CHAPTERS_META.slice(1).forEach(ch => {
+          const rating = appState.selfRatings[ch.id] || 0;
+          const sc1 = appState.selfChecks[`${ch.id}_0`] ? 'Yes' : 'No';
+          const sc2 = appState.selfChecks[`${ch.id}_1`] ? 'Yes' : 'No';
+          const sc3 = appState.selfChecks[`${ch.id}_2`] ? 'Yes' : 'No';
+          ch.tasks.forEach(taskId => {
+            taskRows.push([
+              `Class ${ch.id}`,
+              ch.title,
+              taskId,
+              appState.earnedTasks[taskId] ? 'Completed ⭐' : 'Pending',
+              rating,
+              sc1,
+              sc2,
+              sc3
+            ]);
+          });
+        });
+        const wsTasks = XLSX.utils.aoa_to_sheet(taskRows);
+        wsTasks['!cols'] = [{ wch: 10 }, { wch: 36 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
+        XLSX.utils.book_append_sheet(wb, wsTasks, 'Tasks_and_Ratings');
+
+        // Sheet 3: Project Plan, Reflection & Custom Quiz
+        const projectRows = [
+          ['Section', 'Prompt', 'Student Response'],
+          ['Project Plan', 'Project Type (প্রকল্পের ধরন)', appState.projectPlan.type || ''],
+          ['Project Plan', 'Project Title (প্রকল্পের নাম)', appState.projectPlan.title || ''],
+          ['Project Plan', 'Target Audience (কে দেখবে)', appState.projectPlan.who || ''],
+          ['Project Plan', 'Step 1: Start (প্রথমে কী ঘটবে)', appState.projectPlan.step1 || ''],
+          ['Project Plan', 'Step 2: Middle (তারপর কী ঘটবে)', appState.projectPlan.step2 || ''],
+          ['Project Plan', 'Step 3: End (শেষে কী ঘটবে)', appState.projectPlan.step3 || ''],
+          ['Project Plan', 'Testing Plan (কীভাবে পরীক্ষা করব)', appState.projectPlan.test || ''],
+          ['Project Plan', 'Improvement / Debug (কী উন্নত করব)', appState.projectPlan.improve || ''],
+          ['Reflection', 'Favorite Activity (সবচেয়ে পছন্দের কাজ)', appState.reflection.favorite || ''],
+          ['Reflection', 'Proudest Moment (সবচেয়ে গর্বিত কারণ)', appState.reflection.proud || ''],
+          ['Reflection', 'Overcame Challenge (কঠিন ছিল তবু পেরেছি)', appState.reflection.hardButDid || ''],
+          ['Reflection', 'Next Goal (পরেরবার বানাতে চাই)', appState.reflection.nextTime || ''],
+          ['Custom Quiz', 'Question 1', appState.customQuiz.q1 || ''],
+          ['Custom Quiz', 'Option A', appState.customQuiz.q1OptA || ''],
+          ['Custom Quiz', 'Option B', appState.customQuiz.q1OptB || '']
+        ];
+        const wsProject = XLSX.utils.aoa_to_sheet(projectRows);
+        wsProject['!cols'] = [{ wch: 16 }, { wch: 38 }, { wch: 45 }];
+        XLSX.utils.book_append_sheet(wb, wsProject, 'Project_and_Reflection');
+
+        // Sheet 4: Full Machine-Readable State Snapshot for 100% Exact Restore
+        const backupRows = [
+          ['APP_STATE_JSON'],
+          [JSON.stringify(appState)]
+        ];
+        const wsBackup = XLSX.utils.aoa_to_sheet(backupRows);
+        XLSX.utils.book_append_sheet(wb, wsBackup, 'App_Backup_Data');
+
+        // Clean filename safe for Windows & Android Downloads folder
+        const cleanName = (appState.studentName || 'JuniorCoder')
+          .trim()
+          .replace(/[\\/:*?"<>|]/g, '')
+          .replace(/\s+/g, '_');
+        const fileName = `${cleanName}_Coding_Activity.xlsx`;
+
+        XLSX.writeFile(wb, fileName);
+        SoundFX.correct();
+        showToast('💾 ফাইল সেভ হয়েছে!', `"${fileName}" তোমার Downloads ফোল্ডারে সেভ হয়েছে!`, '📊');
+      } catch (err) {
+        SoundFX.wrong();
+        showToast('সেভ করতে সমস্যা হয়েছে!', 'অনুগ্রহ করে আবার চেষ্টা করো।', '⚠️');
+      }
+    }
+
+    function triggerLoadExcel() {
+      SoundFX.click();
+      const input = document.getElementById('load-excel-input');
+      input.value = ''; // reset so selecting the same file again triggers onchange
+      input.click();
+    }
+
+    function importFromExcel(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('ইন্টারনেট প্রয়োজন!', 'Excel ফাইল পড়তে অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করো।', '⚠️');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+
+          let restored = false;
+
+          // Primary Restore: Read exact JSON snapshot from 'App_Backup_Data'
+          if (wb.Sheets['App_Backup_Data']) {
+            const backupRows = XLSX.utils.sheet_to_json(wb.Sheets['App_Backup_Data'], { header: 1 });
+            if (backupRows.length >= 2 && backupRows[1][0]) {
+              const parsed = JSON.parse(backupRows[1][0]);
+              appState = {
+                ...JSON.parse(JSON.stringify(defaultState)),
+                ...parsed,
+                projectPlan: { ...defaultState.projectPlan, ...(parsed.projectPlan || {}) },
+                reflection: { ...defaultState.reflection, ...(parsed.reflection || {}) },
+                customQuiz: { ...defaultState.customQuiz, ...(parsed.customQuiz || {}) }
+              };
+              restored = true;
+            }
+          }
+
+          // Fallback Restore: If user edited or saved via another spreadsheet app without the hidden sheet
+          if (!restored && wb.Sheets['Student_Summary']) {
+            const summaryRows = XLSX.utils.sheet_to_json(wb.Sheets['Student_Summary'], { header: 1 });
+            summaryRows.forEach(row => {
+              if (row[0] && String(row[0]).includes('Student Name')) appState.studentName = row[1] || '';
+              if (row[0] && String(row[0]).includes('Batch')) appState.studentBatch = row[1] || '';
+              if (row[0] && String(row[0]).includes('Date')) appState.studentDate = row[1] || '';
+            });
+
+            if (wb.Sheets['Tasks_and_Ratings']) {
+              const taskRows = XLSX.utils.sheet_to_json(wb.Sheets['Tasks_and_Ratings']);
+              taskRows.forEach(r => {
+                if (r['Task ID'] && String(r['Task Status']).includes('Completed')) {
+                  appState.earnedTasks[r['Task ID']] = true;
+                }
+                if (r['Class'] && r['Self Rating (1-4)']) {
+                  const classNum = parseInt(String(r['Class']).replace(/\D/g, ''), 10);
+                  if (classNum) appState.selfRatings[classNum] = Number(r['Self Rating (1-4)']) || 0;
+                }
+              });
+            }
+            restored = true;
+          }
+
+          if (!restored) {
+            throw new Error('Invalid format');
+          }
+
+          saveState();
+          updateStarsDisplay();
+          renderNav();
+          renderActiveChapter();
+          SoundFX.starBurst();
+          launchStarConfetti();
+          showToast('📂 ফাইল লোড হয়েছে!', `${appState.studentName || 'Junior Coder'}-এর সব তারা ও কাজ ফিরে এসেছে!`, '🎉');
+        } catch (err) {
+          SoundFX.wrong();
+          showToast('ফাইল পড়া যায়নি!', 'অনুগ্রহ করে সঠিক সেভ করা Excel (.xlsx) ফাইল বাছাই করো।', '❌');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function awardTaskStar(taskId, taskTitle) {
+      if (!appState.earnedTasks[taskId]) {
+        appState.earnedTasks[taskId] = true;
+        saveState();
+        SoundFX.starBurst();
+        launchStarConfetti();
+        showToast('⭐ নতুন তারা অর্জিত!', `তুমি "${taskTitle}" সম্পন্ন করে ১টি তারা জিতেছ!`, '🏆');
+        renderNav();
+      } else {
+        SoundFX.correct();
+        showToast('দারুণ কাজ!', `তুমি "${taskTitle}" আবার সফলভাবে অনুশীলন করেছ!`, '✨');
+      }
+    }
+
+    function getTotalStars() {
+      return Object.keys(appState.earnedTasks).filter(k => appState.earnedTasks[k]).length;
+    }
+
+    function updateStarsDisplay() {
+      document.getElementById('total-stars-display').textContent = getTotalStars();
+      const headerName = document.getElementById('header-student-name');
+      if (headerName && headerName.value !== appState.studentName) {
+        headerName.value = appState.studentName || '';
+      }
+    }
+
+    function updateStudentProfile() {
+      const headerInput = document.getElementById('header-student-name');
+      const homeName = document.getElementById('home-student-name');
+      const homeBatch = document.getElementById('home-student-batch');
+      const homeDate = document.getElementById('home-student-date');
+
+      if (document.activeElement === headerInput) {
+        appState.studentName = headerInput.value;
+        if (homeName) homeName.value = appState.studentName;
+      } else if (homeName && document.activeElement === homeName) {
+        appState.studentName = homeName.value;
+        if (headerInput) headerInput.value = appState.studentName;
+      }
+      if (homeBatch) appState.studentBatch = homeBatch.value;
+      if (homeDate) appState.studentDate = homeDate.value;
+      saveState();
+    }
+
+    /* ==========================================================================
+       4. WORKBOOK DATA: DICTIONARY & 8 CHAPTERS
+       ========================================================================== */
+    const DICTIONARY_WORDS = [
+      { word: 'কম্পিউটার (Computer)', meaning: 'নির্দেশনা নিয়ে কাজ করা ডিজিটাল যন্ত্র', icon: '💻', color: 'bg-sky-100 border-sky-300' },
+      { word: 'মাউস (Mouse)', meaning: 'পয়েন্টার সরানো ও নির্বাচন করার যন্ত্র', icon: '🖱️', color: 'bg-blue-100 border-blue-300' },
+      { word: 'কিবোর্ড (Keyboard)', meaning: 'অক্ষর ও সংখ্যা লেখার যন্ত্র', icon: '⌨️', color: 'bg-indigo-100 border-indigo-300' },
+      { word: 'কোড (Code)', meaning: 'কম্পিউটারকে দেওয়া নির্দেশনা', icon: '🧩', color: 'bg-amber-100 border-amber-300' },
+      { word: 'অ্যালগরিদম (Algorithm)', meaning: 'কোনো কাজের ধাপে ধাপে পরিকল্পনা', icon: '📋', color: 'bg-emerald-100 border-emerald-300' },
+      { word: 'Sequence', meaning: 'নির্দেশনার সঠিক ক্রম', icon: '➡️', color: 'bg-teal-100 border-teal-300' },
+      { word: 'Sprite', meaning: 'গেম বা অ্যানিমেশনের চরিত্র বা বস্তু', icon: '🐱', color: 'bg-pink-100 border-pink-300' },
+      { word: 'Stage', meaning: 'গল্প বা গেমের পটভূমি', icon: '🏞️', color: 'bg-lime-100 border-lime-300' },
+      { word: 'Event', meaning: 'ক্লিক বা কী চাপার মতো ঘটনা', icon: '⚡', color: 'bg-yellow-100 border-yellow-300' },
+      { word: 'Debugging', meaning: 'ভুল খুঁজে পরীক্ষা করে ঠিক করা', icon: '🐞', color: 'bg-rose-100 border-rose-300' },
+      { word: 'AI (কৃত্রিম বুদ্ধিমত্তা)', meaning: 'তথ্য থেকে প্যাটার্ন শিখে কিছু কাজে সাহায্য করা প্রযুক্তি', icon: '🤖', color: 'bg-purple-100 border-purple-300' }
+    ];
+
+    const CHAPTERS_META = [
+      { id: 0, short: '🏠 শুরু', title: 'স্বাগতম ও কোডার প্রতিজ্ঞা', color: 'sky', tasks: [] },
+      { id: 1, short: 'ক্লাস ১', title: 'কম্পিউটার—আমাদের ডিজিটাল বন্ধু', color: 'blue', tasks: ['c1_parts', 'c1_safety', 'c1_draw'] },
+      { id: 2, short: 'ক্লাস ২', title: 'মাউস ও কিবোর্ড চালানো শিখি', color: 'emerald', tasks: ['c2_drag', 'c2_typing'] },
+      { id: 3, short: 'ক্লাস ৩', title: 'ভিজ্যুয়াল ব্লক কোডিং—নির্দেশনা সাজাই', color: 'amber', tasks: ['c3_maze', 'c3_debug'] },
+      { id: 4, short: 'ক্লাস ৪', title: 'মজার গেম ও অ্যানিমেশন', color: 'pink', tasks: ['c4_anim', 'c4_story'] },
+      { id: 5, short: 'ক্লাস ৫', title: 'সৃজনশীল চিন্তা—সমস্যা খুঁজি, সমাধান বানাই', color: 'teal', tasks: ['c5_paths'] },
+      { id: 6, short: 'ক্লাস ৬', title: 'ইন্টার‌্যাক্টিভ কোডিং—ক্লিক করলে কী হবে?', color: 'indigo', tasks: ['c6_event', 'c6_quiz'] },
+      { id: 7, short: 'ক্লাস ৭', title: 'AI-এর সঙ্গে পরিচিতি', color: 'purple', tasks: ['c7_sort', 'c7_pattern', 'c7_privacy'] },
+      { id: 8, short: 'ক্লাস ৮ 🏆', title: 'আমার প্রথম কোডিং প্রকল্প ও সনদ', color: 'orange', tasks: ['c8_project'] }
+    ];
+
+    /* ==========================================================================
+       5. NAVIGATION & MODAL RENDERING
+       ========================================================================== */
+    function renderNav() {
+      const container = document.getElementById('chapter-nav-container');
+      container.innerHTML = CHAPTERS_META.map(ch => {
+        const isActive = appState.currentChapter === ch.id;
+        const completedCount = ch.tasks.filter(t => appState.earnedTasks[t]).length;
+        const allDone = ch.tasks.length > 0 && completedCount === ch.tasks.length;
+
+        return `
+          <button onclick="selectChapter(${ch.id})"
+            class="btn-3d px-3.5 py-2 rounded-2xl font-bold text-sm flex items-center gap-1.5 border-2 transition-all
+            ${isActive
+              ? 'bg-sky-600 text-white border-sky-800 shadow-[0_3px_0_#075985]'
+              : allDone
+                ? 'bg-emerald-50 text-emerald-900 border-emerald-400 hover:bg-emerald-100'
+                : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-100'}">
+            <span>${ch.short}</span>
+            ${ch.tasks.length > 0 ? `<span class="text-xs px-1.5 py-0.2 rounded-full ${isActive ? 'bg-sky-800 text-amber-300' : 'bg-amber-100 text-amber-800'}">${completedCount}/${ch.tasks.length}⭐</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectChapter(id) {
+      SoundFX.click();
+      appState.currentChapter = id;
+      saveState();
+      renderNav();
+      renderActiveChapter();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) {
+      SoundFX.click();
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      if (id === 'dictionary-modal') renderDictionary();
+      if (id === 'progress-modal') renderProgressModal();
+    }
+
+    function closeModal(id) {
+      SoundFX.click();
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function renderDictionary() {
+      const list = document.getElementById('dictionary-list');
+      list.innerHTML = DICTIONARY_WORDS.map(item => `
+        <div onclick="SoundFX.correct(); showToast('${item.word}', '${item.meaning}', '${item.icon}')"
+             class="cursor-pointer p-4 rounded-2xl border-2 ${item.color} hover:scale-[1.02] transition-transform shadow-sm flex items-start gap-3">
+          <div class="text-3xl bg-white p-2 rounded-2xl shadow-sm">${item.icon}</div>
+          <div>
+            <div class="font-extrabold text-slate-900 text-lg">${item.word}</div>
+            <div class="text-slate-700 text-sm font-medium mt-0.5">${item.meaning}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setSelfRating(classId, rating) {
+      SoundFX.starBurst();
+      appState.selfRatings[classId] = rating;
+      saveState();
+      renderProgressModal();
+      showToast('দারুণ রেটিং!', `ক্লাস ${classId}-এ তুমি নিজেকে ${rating} তারা দিয়েছ!`, '⭐');
+    }
+
+    function renderProgressModal() {
+      const proofs = [
+        { id: 1, text: 'আমি কম্পিউটারের ৩টি অংশ চিনতে পারি এবং নিরাপদে ব্যবহারের ২টি নিয়ম বলতে পারি।' },
+        { id: 2, text: 'আমি মাউস দিয়ে ক্লিক/টেনে নিতে পারি এবং নিজের নাম টাইপ করতে পারি।' },
+        { id: 3, text: 'আমি ৩–৫টি নির্দেশনা সঠিক ক্রমে সাজাতে এবং একটি ব্লক প্রোগ্রাম চালাতে পারি।' },
+        { id: 4, text: 'আমি চরিত্র ও পটভূমি ব্যবহার করে একটি ছোট অ্যানিমেশন বানাতে পারি।' },
+        { id: 5, text: 'আমি সমস্যা বুঝে অন্তত দুটি সমাধান ভাবতে ও একটি পরীক্ষা করতে পারি।' },
+        { id: 6, text: 'আমি ক্লিক/কী চাপার মাধ্যমে একটি সহজ ইন্টার‌্যাক্টিভ কুইজ বানাতে পারি।' },
+        { id: 7, text: 'আমি AI-এর একটি ব্যবহার, একটি সীমাবদ্ধতা এবং একটি নিরাপত্তা নিয়ম বলতে পারি।' },
+        { id: 8, text: 'আমি নিজের তৈরি প্রকল্প চালাতে, ব্যাখ্যা করতে এবং একটি উন্নয়ন দেখাতে পারি।' }
+      ];
+
+      const body = document.getElementById('progress-modal-body');
+      body.innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border-2 border-amber-300 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-bold text-slate-500">শিক্ষার্থীর নাম</div>
+            <div class="text-xl font-extrabold text-sky-950">${appState.studentName || 'প্রিয় Junior Coder'}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-3 bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-300">
+              <span class="text-3xl">🌟</span>
+              <div>
+                <div class="text-xs font-bold text-amber-800">মোট অর্জিত তারা</div>
+                <div class="text-2xl font-extrabold text-amber-950">${getTotalStars()} / 14 তারা</div>
+              </div>
+            </div>
+            <button onclick="exportToExcel()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-extrabold px-4 py-2.5 rounded-2xl border-2 border-sky-700 text-sm flex items-center gap-1.5">
+              <span>💾</span> Excel-এ সেভ করো
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${proofs.map(p => {
+            const currentRating = appState.selfRatings[p.id] || 0;
+            const chMeta = CHAPTERS_META[p.id];
+            const doneTasks = chMeta.tasks.filter(t => appState.earnedTasks[t]).length;
+            return `
+              <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="bg-sky-100 text-sky-900 font-extrabold px-2.5 py-0.5 rounded-xl text-sm">ক্লাস ${p.id}</span>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">অনুশীলন: ${doneTasks}/${chMeta.tasks.length} সম্পন্ন</span>
+                  </div>
+                  <p class="text-slate-800 font-semibold text-sm sm:text-base mt-1">${p.text}</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-500 mr-1">রেটিং:</span>
+                  ${[1, 2, 3, 4].map(star => `
+                    <button onclick="setSelfRating(${p.id}, ${star})"
+                      class="w-9 h-9 rounded-xl font-bold text-lg flex items-center justify-center border-2 transition-transform hover:scale-110
+                      ${star <= currentRating ? 'bg-amber-300 border-amber-500 text-amber-950' : 'bg-slate-100 border-slate-300 text-slate-400'}">
+                      ⭐
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       6. SHARED CHAPTER UI SHELL HELPERS
+       ========================================================================== */
+    function renderChapterHeaderCard(num, title, missionText, goals, concepts, gradientClasses) {
+      return `
+        <!-- Hero Mission Banner -->
+        <div class="rounded-3xl bg-gradient-to-r ${gradientClasses} p-5 sm:p-7 text-white shadow-lg border-4 border-white/40 mb-6 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2 max-w-3xl">
+              <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-3.5 py-1 rounded-full text-sm font-extrabold">
+                <span>🚀 ক্লাস ${num}</span>
+                <span>•</span>
+                <span>LEVEL 1: JUNIOR CODERS</span>
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">${title}</h2>
+              <div class="bg-white/95 text-slate-900 rounded-2xl p-4 shadow-md border-2 border-amber-300 mt-3">
+                <div class="text-xs font-extrabold text-amber-700 uppercase tracking-wider mb-1">🎯 আজকের মিশন (গল্প)</div>
+                <p class="text-base sm:text-lg font-semibold leading-relaxed">${missionText}</p>
+              </div>
+            </div>
+            <!-- Cute Animated Mini Robot Mascot -->
+            <div class="hidden md:flex flex-col items-center justify-center bg-white/20 backdrop-blur p-4 rounded-3xl border-2 border-white/30 animate-float">
+              <svg viewBox="0 0 100 100" class="w-24 h-24">
+                <rect x="22" y="28" width="56" height="46" rx="14" fill="#FFFFFF" stroke="#0C4A6E" stroke-width="4"/>
+                <line x1="50" y1="10" x2="50" y2="28" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="50" cy="10" r="6" fill="#FACC15" stroke="#0C4A6E" stroke-width="3"/>
+                <circle cx="38" cy="48" r="6" fill="#0284C7"/>
+                <circle cx="62" cy="48" r="6" fill="#0284C7"/>
+                <circle cx="36" cy="46" r="2" fill="#FFFFFF"/>
+                <circle cx="60" cy="46" r="2" fill="#FFFFFF"/>
+                <path d="M38 62 Q50 70 62 62" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+                <rect x="12" y="42" width="10" height="18" rx="5" fill="#FACC15" stroke="#0C4A6E" stroke-width="3"/>
+                <rect x="78" y="42" width="10" height="18" rx="5" fill="#FACC15" stroke="#0C4A6E" stroke-width="3"/>
+              </svg>
+              <span class="text-xs font-extrabold text-white mt-1">মিনি রোবট</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Learning Goals & Key Concepts Two-Column Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+          <div class="bg-white rounded-3xl p-5 border-4 border-sky-200 shadow-sm">
+            <h3 class="text-xl font-extrabold text-sky-900 flex items-center gap-2 mb-3">
+              <span class="bg-sky-100 p-2 rounded-2xl text-2xl">🎯</span>
+              আজকের শেখার লক্ষ্য
+            </h3>
+            <ul class="space-y-2.5">
+              ${goals.map(g => `
+                <li class="flex items-start gap-2.5 text-slate-700 font-semibold text-base">
+                  <span class="text-emerald-500 font-extrabold text-lg mt-0.5">✔</span>
+                  <span>${g}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border-4 border-amber-200 shadow-sm">
+            <h3 class="text-xl font-extrabold text-amber-950 flex items-center gap-2 mb-3">
+              <span class="bg-amber-100 p-2 rounded-2xl text-2xl">💡</span>
+              চলো শিখি (মূল ধারণা)
+            </h3>
+            <ul class="space-y-2.5">
+              ${concepts.map(c => `
+                <li class="flex items-start gap-2.5 text-slate-700 font-semibold text-base">
+                  <span class="text-amber-500 font-extrabold text-lg mt-0.5">★</span>
+                  <span>${c}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSelfCheck(classNum, idx) {
+      SoundFX.click();
+      const key = `${classNum}_${idx}`;
+      appState.selfChecks[key] = !appState.selfChecks[key];
+      saveState();
+      if (appState.selfChecks[key]) {
+        showToast('চমৎকার!', 'নিজেকে যাচাই করার ধাপটি টিক দেওয়া হয়েছে!', '✅');
+      }
+    }
+
+    function renderChapterFooter(classNum, proofText, safetyText, homeChallenge) {
+      const checks = [
+        'আমি নিজে চেষ্টা করেছি।',
+        'আমি আমার কাজ পরীক্ষা করেছি।',
+        'ভুল হলে সংশোধনের চেষ্টা করেছি।'
+      ];
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8">
+          <!-- Self Check -->
+          <div class="bg-white rounded-3xl p-5 border-4 border-emerald-200 shadow-sm">
+            <h4 class="text-lg font-extrabold text-emerald-950 flex items-center gap-2 mb-3">
+              <span>☑️</span> নিজেকে যাচাই করি
+            </h4>
+            <div class="space-y-2.5">
+              ${checks.map((label, idx) => {
+                const checked = !!appState.selfChecks[`${classNum}_${idx}`];
+                return `
+                  <label onclick="toggleSelfCheck(${classNum}, ${idx})" class="flex items-center gap-3 p-2.5 rounded-2xl border-2 cursor-pointer transition-colors ${checked ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+                    <input type="checkbox" ${checked ? 'checked' : ''} class="w-5 h-5 accent-emerald-600 rounded" />
+                    <span class="font-bold text-slate-800 text-sm">${label}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Proof of Learning & Home Challenge -->
+          <div class="bg-amber-50 rounded-3xl p-5 border-4 border-amber-300 shadow-sm flex flex-col justify-between">
+            <div>
+              <h4 class="text-lg font-extrabold text-amber-950 flex items-center gap-2 mb-2">
+                <span>🏅</span> আজকের শেখার প্রমাণ
+              </h4>
+              <p class="text-slate-800 font-bold text-sm bg-white p-3 rounded-2xl border border-amber-200">${proofText}</p>
+            </div>
+            <div class="mt-4">
+              <div class="text-xs font-extrabold text-amber-800 uppercase">🏡 বাড়ির ছোট্ট চ্যালেঞ্জ</div>
+              <p class="text-sm font-semibold text-slate-700 mt-1">${homeChallenge}</p>
+            </div>
+          </div>
+
+          <!-- Safety Tip -->
+          <div class="bg-rose-50 rounded-3xl p-5 border-4 border-rose-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <h4 class="text-lg font-extrabold text-rose-950 flex items-center gap-2 mb-2">
+                <span>🛡️</span> নিরাপদে কাজ করি
+              </h4>
+              <p class="text-slate-800 font-semibold text-sm leading-relaxed">${safetyText}</p>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <button onclick="exportToExcel()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-extrabold px-3.5 py-2 rounded-2xl border-2 border-sky-700 text-xs flex items-center gap-1">
+                <span>💾</span> সেভ করো
+              </button>
+              ${classNum < 8 ? `
+                <button onclick="selectChapter(${classNum + 1})" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-extrabold px-4 py-2 rounded-2xl border-2 border-sky-800 shadow-[0_3px_0_#075985] text-sm flex items-center gap-1.5">
+                  <span>পরবর্তী ক্লাস (ক্লাস ${classNum + 1})</span>
+                  <span>➡️</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       7. CHAPTER 0: WELCOME, CODER PLEDGE & STUDENT PROFILE
+       ========================================================================== */
+    function renderChapter0() {
+      return `
+        <div class="space-y-6">
+          <!-- Cover Hero Card -->
+          <div class="bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl border-4 border-white relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <div class="inline-block bg-amber-300 text-amber-950 font-extrabold px-4 py-1 rounded-full text-sm shadow">
+                  VIBE CODING WITH AI • LEVEL 1: JUNIOR CODERS
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+                  আমার প্রথম কোডিং বই 🚀
+                </h2>
+                <p class="text-sky-100 text-lg sm:text-xl font-semibold">
+                  ৬–৯ বছর বয়সী শিশুদের জন্য • শিখি • খেলি • ভাবি • তৈরি করি
+                </p>
+                <p class="bg-white/15 backdrop-blur p-4 rounded-2xl border border-white/25 text-white text-base leading-relaxed">
+                  <strong>প্রিয় Junior Coder!</strong> তুমি কি কখনো ভেবেছ, কম্পিউটার কীভাবে কাজ করে? কীভাবে একটি চরিত্র পর্দায় হাঁটে? কীভাবে একটি গেম তোমার ক্লিকের উত্তর দেয়? এখানে ভুল করা মানে ব্যর্থ হওয়া নয়—ভুল খুঁজে ঠিক করাই একজন ভালো কোডারের কাজ!
+                </p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <button onclick="selectChapter(1)" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold px-6 py-3.5 rounded-2xl border-2 border-amber-600 shadow-[0_4px_0_#B45309] text-lg flex items-center gap-2">
+                    <span>🎮</span>
+                    <span>ক্লাস ১ শুরু করো!</span>
+                  </button>
+                  <button onclick="exportToExcel()" class="btn-3d bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-extrabold px-5 py-3.5 rounded-2xl border-2 border-emerald-600 shadow-[0_4px_0_#047857] text-base flex items-center gap-1.5">
+                    <span>💾</span>
+                    <span>কাজ সেভ (Excel)</span>
+                  </button>
+                  <button onclick="triggerLoadExcel()" class="btn-3d bg-white/20 hover:bg-white/30 text-white font-bold px-5 py-3.5 rounded-2xl border-2 border-white/40 text-base flex items-center gap-1.5">
+                    <span>📂</span>
+                    <span>আগের ফাইল লোড</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Custom SVG Cover Illustration (3 Interactive Concept Cards from Workbook Cover) -->
+              <div class="lg:col-span-5 flex flex-col items-center">
+                <div class="bg-white/95 p-5 rounded-3xl shadow-2xl border-4 border-sky-200 w-full max-w-md">
+                  <svg viewBox="0 0 360 150" class="w-full h-auto">
+                    <!-- Card 1: Game Controller / Plus -->
+                    <rect x="10" y="15" width="100" height="115" rx="18" fill="#E0F2FE" stroke="#0369A1" stroke-width="4"/>
+                    <rect x="30" y="52" width="60" height="40" rx="20" fill="#818CF8" stroke="#3730A3" stroke-width="3"/>
+                    <path d="M48 62 V82 M38 72 H58" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="74" cy="68" r="4" fill="#FACC15"/>
+                    <circle cx="74" cy="78" r="4" fill="#34D399"/>
+
+                    <!-- Card 2: Sequence Dots -->
+                    <rect x="130" y="15" width="100" height="115" rx="18" fill="#FEF3C7" stroke="#0369A1" stroke-width="4"/>
+                    <circle cx="155" cy="72" r="12" fill="#FBBF24" stroke="#0369A1" stroke-width="3"/>
+                    <circle cx="180" cy="72" r="12" fill="#FBBF24" stroke="#0369A1" stroke-width="3"/>
+                    <circle cx="205" cy="72" r="12" fill="#FBBF24" stroke="#0369A1" stroke-width="3"/>
+
+                    <!-- Card 3: Checklist / Algorithm -->
+                    <rect x="250" y="15" width="100" height="115" rx="18" fill="#DCFCE7" stroke="#0369A1" stroke-width="4"/>
+                    <rect x="275" y="42" width="50" height="62" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="3"/>
+                    <circle cx="288" cy="56" r="4" fill="#10B981"/>
+                    <line x1="297" y1="56" x2="315" y2="56" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="288" cy="73" r="4" fill="#10B981"/>
+                    <line x1="297" y1="73" x2="315" y2="73" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="288" cy="90" r="4" fill="#10B981"/>
+                    <line x1="297" y1="90" x2="315" y2="90" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                  <div class="text-center mt-2 font-extrabold text-sky-900 text-sm">গেম • অ্যালগরিদম • সৃজনশীল প্রকল্প</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Notebook Info & Coder Pledge -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Student Identity Card -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-sky-200 shadow-sm space-y-4">
+              <h3 class="text-2xl font-extrabold text-sky-950 flex items-center gap-2">
+                <span>🪪</span> শিক্ষার্থী পরিচয় পাতা
+              </h3>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-sm font-bold text-slate-600 mb-1">শিক্ষার্থীর নাম:</label>
+                  <input id="home-student-name" type="text" value="${appState.studentName || ''}" oninput="updateStudentProfile()" placeholder="এখানে তোমার সুন্দর নাম লেখো..." class="w-full px-4 py-3 rounded-2xl border-2 border-sky-300 focus:border-sky-600 focus:outline-none font-bold text-lg bg-sky-50/50" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-sm font-bold text-slate-600 mb-1">ব্যাচ:</label>
+                    <input id="home-student-batch" type="text" value="${appState.studentBatch || ''}" oninput="updateStudentProfile()" placeholder="যেমন: Junior Batch A" class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold bg-sky-50/50" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-slate-600 mb-1">তারিখ:</label>
+                    <input id="home-student-date" type="text" value="${appState.studentDate || ''}" oninput="updateStudentProfile()" class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold bg-sky-50/50" />
+                  </div>
+                </div>
+              </div>
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <div class="font-extrabold text-amber-900 text-base mb-1">✋ তোমার কোডার প্রতিজ্ঞা:</div>
+                <p class="text-slate-800 font-semibold text-sm leading-relaxed">
+                  “আমি কৌতূহলী থাকব, নিরাপদে কম্পিউটার ব্যবহার করব, চেষ্টা চালিয়ে যাব এবং অন্যের কাজকে সম্মান করব।”
+                </p>
+              </div>
+            </div>
+
+            <!-- Our Learning Rules -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-emerald-200 shadow-sm space-y-4">
+              <h3 class="text-2xl font-extrabold text-emerald-950 flex items-center gap-2">
+                <span>🌟</span> আমাদের শেখার ৪টি নিয়ম
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200">
+                  <div class="text-2xl mb-1">🔐</div>
+                  <div class="font-extrabold text-sky-950">অনুমতি নিয়ে কম্পিউটার ব্যবহার</div>
+                  <div class="text-xs font-semibold text-slate-600 mt-1">ডিভাইস ও তথ্য নিরাপদ রাখতে</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200">
+                  <div class="text-2xl mb-1">🛡️</div>
+                  <div class="font-extrabold text-rose-950">ব্যক্তিগত তথ্য শেয়ার করব না</div>
+                  <div class="text-xs font-semibold text-slate-600 mt-1">নিজের গোপনীয়তা রক্ষা করতে</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200">
+                  <div class="text-2xl mb-1">🔄</div>
+                  <div class="font-extrabold text-amber-950">ভুল হলে আবার চেষ্টা করব</div>
+                  <div class="text-xs font-semibold text-slate-600 mt-1">ভুল থেকেই শেখা যায়</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                  <div class="text-2xl mb-1">🤝</div>
+                  <div class="font-extrabold text-emerald-950">বন্ধুকে সাহায্য করব</div>
+                  <div class="text-xs font-semibold text-slate-600 mt-1">একসঙ্গে শেখা আরও মজার</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- All 8 Chapters Quick Cards Grid -->
+          <div class="bg-white rounded-3xl p-6 border-4 border-sky-200 shadow-sm">
+            <h3 class="text-2xl font-extrabold text-sky-950 mb-4 flex items-center gap-2">
+              <span>📚</span> অধ্যায়ভিত্তিক অনুশীলন ও খেলা (ক্লাস ১ – ক্লাস ৮)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${CHAPTERS_META.slice(1).map(ch => {
+                const done = ch.tasks.filter(t => appState.earnedTasks[t]).length;
+                return `
+                  <div onclick="selectChapter(${ch.id})" class="cursor-pointer group bg-gradient-to-b from-white to-sky-50 hover:to-sky-100 p-4 rounded-3xl border-2 border-sky-200 hover:border-sky-500 transition-all shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="bg-sky-600 text-white font-extrabold px-3 py-1 rounded-xl text-xs">${ch.short}</span>
+                        <span class="text-xs font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-lg">${done}/${ch.tasks.length} ⭐</span>
+                      </div>
+                      <h4 class="font-extrabold text-slate-900 text-base group-hover:text-sky-700">${ch.title}</h4>
+                    </div>
+                    <div class="mt-4 text-xs font-extrabold text-sky-600 flex items-center justify-between">
+                      <span>খেলা ও অনুশীলন</span>
+                      <span>→</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       8. CLASS 1: কম্পিউটার—আমাদের ডিজিটাল বন্ধু
+       ========================================================================== */
+    let c1FoundParts = new Set();
+    let c1SafetyChoices = { a: null, b: null, c: null };
+    let c1BrushColor = '#0284C7';
+
+    function renderChapter1() {
+      const header = renderChapterHeaderCard(
+        1,
+        'কম্পিউটার—আমাদের ডিজিটাল বন্ধু',
+        'একদিন মিনি রোবট ছবি আঁকতে চাইল। সে জানে না কোন যন্ত্রে ছবি দেখা যায়, কোথায় টাইপ করতে হয়, আর কোন জিনিস দিয়ে ক্লিক করতে হয়। তুমি কি মিনিকে কম্পিউটারের সঙ্গে পরিচয় করিয়ে দেবে?',
+        [
+          'কম্পিউটার কী—নিজের ভাষায় বলতে পারবে।',
+          'মনিটর, কিবোর্ড, মাউস ও CPU/ল্যাপটপের অংশ চিনতে পারবে।',
+          'কম্পিউটার ব্যবহারের অন্তত ৩টি নিরাপত্তা নিয়ম বলতে পারবে।'
+        ],
+        [
+          'কম্পিউটার নির্দেশনা অনুসারে কাজ করে—যেমন ছবি আঁকা, লেখা, শেখা ও হিসাব করা।',
+          'মনিটর/স্ক্রিনে ছবি ও লেখা দেখা যায়।',
+          'কিবোর্ড দিয়ে অক্ষর ও সংখ্যা লেখা হয়।',
+          'মাউস দিয়ে পয়েন্টার সরানো, ক্লিক ও নির্বাচন করা হয়।',
+          'CPU কম্পিউটারের কাজ প্রক্রিয়া করতে সাহায্য করে।'
+        ],
+        'from-sky-500 to-blue-600'
+      );
+
+      const footer = renderChapterFooter(
+        1,
+        'আমি কম্পিউটারের ৩টি অংশ চিনতে পারি এবং নিরাপদে ব্যবহারের ২টি নিয়ম বলতে পারি।',
+        'স্ক্রিন থেকে আরামদায়ক দূরত্বে বসবে, সোজা হয়ে বসবে, বিরতি নেবে এবং খাবার/পানি ডিভাইস থেকে দূরে রাখবে।',
+        'নিজের বাড়ি/স্কুলে দেখা কম্পিউটারের ৩টি অংশের নাম পরিবারের কাউকে বলো।'
+      );
+
+      return header + `
+        <div class="space-y-6">
+          <!-- GAME 1.1: Interactive Computer Parts Finder -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-blue-300 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="bg-blue-100 text-blue-900 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ১ • ছবি দেখে অংশ চেনা</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">কম্পিউটারের ৪টি প্রধান অংশে ক্লিক করে খুঁজে বের করো!</h3>
+              </div>
+              <div id="c1-parts-status" class="bg-amber-100 text-amber-900 font-extrabold px-4 py-2 rounded-2xl border-2 border-amber-300 text-sm">
+                খুঁজে পেয়েছ: ${c1FoundParts.size} / 4 টি অংশ
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Interactive Custom SVG Diagram of Computer Parts -->
+              <div class="lg:col-span-7 bg-sky-50 rounded-3xl p-4 border-2 border-sky-200">
+                <svg viewBox="0 0 520 270" class="w-full h-auto">
+                  <!-- Monitor (Click Target) -->
+                  <g class="cursor-pointer transition-transform hover:scale-[1.02]" onclick="c1SelectPart('monitor')">
+                    <rect x="30" y="20" width="210" height="140" rx="16" fill="#E0F2FE" stroke="#0C4A6E" stroke-width="5"/>
+                    <rect x="46" y="34" width="178" height="106" rx="8" fill="#38BDF8"/>
+                    <circle cx="135" cy="87" r="24" fill="#FACC15" stroke="#0C4A6E" stroke-width="3"/>
+                    <rect x="115" y="160" width="40" height="24" fill="#0369A1"/>
+                    <rect x="85" y="182" width="100" height="14" rx="7" fill="#0C4A6E"/>
+                    <text x="135" y="218" text-anchor="middle" font-size="16" font-weight="bold" fill="#0C4A6E">১. মনিটর (Monitor)</text>
+                  </g>
+
+                  <!-- CPU Tower (Click Target) -->
+                  <g class="cursor-pointer transition-transform hover:scale-[1.02]" onclick="c1SelectPart('cpu')">
+                    <rect x="265" y="25" width="85" height="165" rx="14" fill="#CBD5E1" stroke="#0C4A6E" stroke-width="5"/>
+                    <rect x="282" y="45" width="51" height="14" rx="4" fill="#475569"/>
+                    <rect x="282" y="70" width="51" height="14" rx="4" fill="#475569"/>
+                    <circle cx="307" cy="125" r="14" fill="#10B981" stroke="#0C4A6E" stroke-width="3"/>
+                    <circle cx="307" cy="158" r="6" fill="#F59E0B"/>
+                    <text x="307" y="218" text-anchor="middle" font-size="16" font-weight="bold" fill="#0C4A6E">২. CPU</text>
+                  </g>
+
+                  <!-- Mouse (Click Target) -->
+                  <g class="cursor-pointer transition-transform hover:scale-[1.03]" onclick="c1SelectPart('mouse')">
+                    <rect x="395" y="55" width="68" height="105" rx="34" fill="#E2E8F0" stroke="#0C4A6E" stroke-width="5"/>
+                    <line x1="429" y1="55" x2="429" y2="105" stroke="#0C4A6E" stroke-width="4"/>
+                    <line x1="395" y1="105" x2="463" y2="105" stroke="#0C4A6E" stroke-width="4"/>
+                    <rect x="424" y="72" width="10" height="20" rx="5" fill="#F59E0B"/>
+                    <text x="429" y="185" text-anchor="middle" font-size="16" font-weight="bold" fill="#0C4A6E">৩. মাউস</text>
+                  </g>
+
+                  <!-- Keyboard (Click Target) -->
+                  <g class="cursor-pointer transition-transform hover:scale-[1.02]" onclick="c1SelectPart('keyboard')">
+                    <rect x="120" y="228" width="270" height="36" rx="10" fill="#E2E8F0" stroke="#0C4A6E" stroke-width="4"/>
+                    <rect x="135" y="236" width="240" height="8" rx="3" fill="#94A3B8"/>
+                    <rect x="175" y="248" width="150" height="8" rx="3" fill="#FBBF24"/>
+                    <text x="455" y="252" text-anchor="middle" font-size="15" font-weight="bold" fill="#0C4A6E">৪. কিবোর্ড</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Part Explanation Card -->
+              <div class="lg:col-span-5 space-y-3">
+                <div id="c1-part-info" class="bg-blue-50 border-2 border-blue-200 rounded-3xl p-5 min-h-[160px] flex flex-col justify-center">
+                  <div class="text-3xl mb-2">👆</div>
+                  <div class="font-extrabold text-blue-950 text-lg">বাম পাশের ছবিতে ক্লিক করো!</div>
+                  <p class="text-slate-700 text-sm font-medium mt-1">মনিটর, CPU, মাউস এবং কিবোর্ডে ক্লিক করলে মিনি রোবট তোমাকে প্রতিটি যন্ত্রের কাজ বলবে!</p>
+                </div>
+
+                <!-- Quick Check Badges -->
+                <div class="grid grid-cols-2 gap-2">
+                  ${[
+                    { id: 'monitor', label: '🖥️ মনিটর' },
+                    { id: 'cpu', label: '🧠 CPU' },
+                    { id: 'mouse', label: '🖱️ মাউস' },
+                    { id: 'keyboard', label: '⌨️ কিবোর্ড' }
+                  ].map(p => `
+                    <button onclick="c1SelectPart('${p.id}')" id="c1-badge-${p.id}"
+                      class="p-2.5 rounded-2xl border-2 font-bold text-sm flex items-center justify-between
+                      ${c1FoundParts.has(p.id) ? 'bg-emerald-100 border-emerald-400 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                      <span>${p.label}</span>
+                      <span>${c1FoundParts.has(p.id) ? '✅' : '❓'}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TASK 1.2 & 1.3: Safe vs Unsafe & Mini Drawing Pad -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Safe vs Unsafe Interactive Quiz -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-emerald-300 shadow-md space-y-4">
+              <span class="bg-emerald-100 text-emerald-900 font-extrabold px-3 py-1 rounded-full text-xs">অনুশীলন ২ • নিরাপদ না অনিরাপদ?</span>
+              <h3 class="text-xl font-extrabold text-slate-900">সঠিক আচরণগুলো বেছে নাও:</h3>
+
+              <div class="space-y-3">
+                ${[
+                  { key: 'a', text: '(ক) ভেজা হাতে কম্পিউটার ধরা', safe: false },
+                  { key: 'b', text: '(খ) সোজা হয়ে আরামদায়ক দূরত্বে বসা', safe: true },
+                  { key: 'c', text: '(গ) অনুমতি ছাড়া সেটিংস বদলানো', safe: false }
+                ].map(item => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-slate-800 text-base">${item.text}</span>
+                    <div class="flex gap-2">
+                      <button onclick="c1CheckSafety('${item.key}', true, ${item.safe})"
+                        class="btn-3d px-3 py-1.5 rounded-xl font-bold text-xs border-2 ${c1SafetyChoices[item.key] === true ? 'bg-emerald-500 text-white border-emerald-700' : 'bg-white text-emerald-800 border-emerald-300'}">
+                        ✅ নিরাপদ
+                      </button>
+                      <button onclick="c1CheckSafety('${item.key}', false, ${item.safe})"
+                        class="btn-3d px-3 py-1.5 rounded-xl font-bold text-xs border-2 ${c1SafetyChoices[item.key] === false ? 'bg-rose-500 text-white border-rose-700' : 'bg-white text-rose-800 border-rose-300'}">
+                        ❌ অনিরাপদ
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Interactive Mini Drawing Pad -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-amber-300 shadow-md space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-full text-xs">অনুশীলন ৩ • আঁকার খাতা</span>
+                  <h3 class="text-xl font-extrabold text-slate-900 mt-1">কম্পিউটার দিয়ে করা যায় এমন ছবি আঁকো!</h3>
+                </div>
+                <button onclick="c1ClearCanvas()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs border border-slate-300">
+                  🗑️ মুছে ফেলো
+                </button>
+              </div>
+
+              <!-- Color Palette -->
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-600">রং বাছো:</span>
+                ${['#0284C7', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#1E293B'].map(col => `
+                  <button onclick="c1BrushColor='${col}'; SoundFX.click();" style="background:${col}" class="w-7 h-7 rounded-full border-2 border-white shadow ring-2 ring-slate-300 hover:scale-110 transition-transform"></button>
+                `).join('')}
+              </div>
+
+              <div class="border-2 border-dashed border-amber-400 rounded-2xl overflow-hidden bg-amber-50/30">
+                <canvas id="c1-draw-canvas" class="w-full h-44 block touch-none cursor-crosshair"></canvas>
+              </div>
+              <button onclick="awardTaskStar('c1_draw', 'কম্পিউটারের কাজের ছবি আঁকা')" class="btn-3d w-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold py-2.5 rounded-2xl border-2 border-amber-600 shadow-[0_3px_0_#D97706] text-sm">
+                ⭐ আমার আঁকা শেষ হয়েছে! তারা সংগ্রহ করো
+              </button>
+            </div>
+          </div>
+        </div>
+      ` + footer;
+    }
+
+    function c1SelectPart(partId) {
+      const infoMap = {
+        monitor: {
+          title: '🖥️ মনিটর (Monitor)',
+          desc: 'মনিটর দেখতে টিভির মতো! এর পর্দায় আমরা ছবি, কার্টুন, লেখা এবং আমাদের তৈরি কোডিং গেম দেখতে পাই।'
+        },
+        cpu: {
+          title: '🧠 CPU (কম্পিউটারের মস্তিষ্ক)',
+          desc: 'CPU কম্পিউটারের সব নির্দেশনা চিন্তা করে ও প্রক্রিয়া করে। ল্যাপটপে সব অংশ একসঙ্গে থাকে।'
+        },
+        mouse: {
+          title: '🖱️ মাউস (Mouse)',
+          desc: 'মাউস দিয়ে পর্দার তীরচিহ্ন (পয়েন্টার) সরানো হয়, ক্লিক করা হয় এবং জিনিস টেনে নেওয়া হয়।'
+        },
+        keyboard: {
+          title: '⌨️ কিবোর্ড (Keyboard)',
+          desc: 'কিবোর্ডে অনেকগুলো বোতাম (Key) থাকে। এগুলো চেপে আমরা অক্ষর, সংখ্যা ও নিজের নাম লিখি।'
+        }
+      };
+
+      c1FoundParts.add(partId);
+      const info = infoMap[partId];
+      document.getElementById('c1-part-info').innerHTML = `
+        <div class="text-2xl font-extrabold text-blue-950">${info.title}</div>
+        <p class="text-slate-800 font-semibold text-base mt-2 leading-relaxed">${info.desc}</p>
+      `;
+      document.getElementById('c1-parts-status').textContent = `খুঁজে পেয়েছ: ${c1FoundParts.size} / 4 টি অংশ`;
+
+      const badge = document.getElementById(`c1-badge-${partId}`);
+      if (badge) {
+        badge.className = 'p-2.5 rounded-2xl border-2 font-bold text-sm flex items-center justify-between bg-emerald-100 border-emerald-400 text-emerald-950';
+        badge.lastElementChild.textContent = '✅';
+      }
+
+      if (c1FoundParts.size === 4) {
+        awardTaskStar('c1_parts', 'কম্পিউটারের ৪টি অংশ চেনা');
+      } else {
+        SoundFX.correct();
+      }
+    }
+
+    function c1CheckSafety(key, chosenSafe, actualSafe) {
+      if (chosenSafe === actualSafe) {
+        c1SafetyChoices[key] = chosenSafe;
+        SoundFX.correct();
+        showToast('একদম সঠিক!', chosenSafe ? 'হ্যাঁ, এটি নিরাপদ আচরণ!' : 'ঠিক বলেছ, এটি অনিরাপদ কাজ!', '✅');
+        renderActiveChapter();
+        if (c1SafetyChoices.a === false && c1SafetyChoices.b === true && c1SafetyChoices.c === false) {
+          awardTaskStar('c1_safety', 'নিরাপদ ও অনিরাপদ আচরণ চেনা');
+        }
+      } else {
+        SoundFX.wrong();
+        showToast('আবার ভেবে দেখো!', 'এটি নিরাপদ নাকি কম্পিউটারের ক্ষতি হতে পারে?', '🤔');
+      }
+    }
+
+    function initChapter1Canvas() {
+      const canvas = document.getElementById('c1-draw-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 400;
+      canvas.height = rect.height || 176;
+      const ctx = canvas.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 4;
+
+      let drawing = false;
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const start = (e) => {
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.strokeStyle = c1BrushColor;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+    }
+
+    function c1ClearCanvas() {
+      SoundFX.click();
+      const canvas = document.getElementById('c1-draw-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /* ==========================================================================
+       9. CLASS 2: মাউস ও কিবোর্ড চালানো শিখি
+       ========================================================================== */
+    let c2Matched = { flower: false, star: false, heart: false };
+    let c2SelectedGardenItem = null;
+    let c2TypedText = '';
+
+    function renderChapter2() {
+      const header = renderChapterHeaderCard(
+        2,
+        'মাউস ও কিবোর্ড চালানো শিখি',
+        'মিনির ডিজিটাল বাগানে ফুল ও আকৃতিগুলো এলোমেলো। এগুলোকে টেনে (Drag & Drop) বা ক্লিক করে সঠিক ছায়ার ওপর বসাতে হবে। তারপর মিনিকে নিজের নাম টাইপ করতে হবে!',
+        [
+          'মাউস দিয়ে পয়েন্টার সরাতে ও একবার ক্লিক করতে পারবে।',
+          'ডাবল ক্লিক ও ড্র্যাগ-অ্যান্ড-ড্রপ অনুশীলন করবে।',
+          'নিজের নাম বা ৩–৫টি অক্ষর টাইপ করতে পারবে।'
+        ],
+        [
+          'মাউসের বাম বোতাম দিয়ে নির্বাচন/ক্লিক করা হয়।',
+          'ড্র্যাগ-অ্যান্ড-ড্রপ: বোতাম চেপে ধরে বস্তু টেনে সঠিক জায়গায় ছেড়ে দেওয়া।',
+          'Spacebar শব্দের মাঝে ফাঁক দেয়; Enter নতুন লাইনে যায়; Backspace আগের অক্ষর মুছে।'
+        ],
+        'from-emerald-500 to-teal-600'
+      );
+
+      const footer = renderChapterFooter(
+        2,
+        'আমি মাউস দিয়ে ক্লিক/টেনে নিতে পারি এবং নিজের নাম টাইপ করতে পারি।',
+        'মাউস শক্ত করে চেপে ধরবে না। কিবোর্ডে খাবার বা পানি ফেলবে না। কাজ শেষে শিক্ষককে জানিয়ে অ্যাপ বন্ধ করবে।',
+        'কাগজে কিবোর্ড এঁকে Spacebar, Enter ও Backspace রং করো।'
+      );
+
+      const gardenItems = [
+        { id: 'flower', emoji: '🌻', label: 'সূর্যমুখী ফুল' },
+        { id: 'star', emoji: '⭐', label: 'সোনালি তারা' },
+        { id: 'heart', emoji: '🍎', label: 'লাল আপেল' }
+      ];
+
+      const keyRows = [
+        ['Q','W','E','R','T','Y','U','I','O','P'],
+        ['A','S','D','F','G','H','J','K','L'],
+        ['Z','X','C','V','B','N','M']
+      ];
+
+      return header + `
+        <div class="space-y-6">
+          <!-- GAME 2.1: Digital Garden Drag & Drop / Tap-to-Place -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-emerald-300 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="bg-emerald-100 text-emerald-900 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ১ • ড্র্যাগ-অ্যান্ড-ড্রপ ডিজিটাল বাগান</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">তিনটি আকৃতি টেনে (Drag) বা ক্লিক করে সঠিক ছায়ার ওপর বসাও!</h3>
+              </div>
+              <button onclick="c2ResetGarden()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-2xl text-xs border border-slate-300">
+                🔄 আবার সাজাও
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <!-- Draggable Items Source -->
+              <div class="bg-emerald-50/70 p-5 rounded-3xl border-2 border-emerald-200">
+                <div class="text-sm font-extrabold text-emerald-900 mb-3 text-center">১. এখান থেকে টেনে নাও (অথবা ক্লিক করো):</div>
+                <div class="flex justify-center gap-4">
+                  ${gardenItems.map(item => `
+                    <div draggable="${!c2Matched[item.id]}"
+                         ondragstart="event.dataTransfer.setData('text/plain', '${item.id}'); SoundFX.click();"
+                         onclick="c2PickItem('${item.id}')"
+                         class="w-24 h-24 rounded-3xl flex flex-col items-center justify-center border-4 transition-all
+                         ${c2Matched[item.id]
+                           ? 'bg-slate-100 border-slate-200 opacity-35 cursor-default'
+                           : c2SelectedGardenItem === item.id
+                             ? 'bg-amber-200 border-amber-500 scale-105 cursor-pointer shadow-lg'
+                             : 'bg-white border-emerald-400 hover:scale-105 cursor-grab shadow-md'}">
+                      <span class="text-4xl">${item.emoji}</span>
+                      <span class="text-xs font-bold text-slate-700 mt-1">${item.label}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Drop Shadows Target -->
+              <div class="bg-amber-50/70 p-5 rounded-3xl border-2 border-amber-200">
+                <div class="text-sm font-extrabold text-amber-900 mb-3 text-center">২. সঠিক ছায়ার ওপর ছেড়ে দাও (Drop):</div>
+                <div class="flex justify-center gap-4">
+                  ${[
+                    { id: 'star', emoji: '⭐', hint: 'তারা ছায়া' },
+                    { id: 'flower', emoji: '🌻', hint: 'ফুল ছায়া' },
+                    { id: 'heart', emoji: '🍎', hint: 'আপেল ছায়া' }
+                  ].map(target => `
+                    <div ondragover="event.preventDefault()"
+                         ondrop="c2DropItem(event.dataTransfer.getData('text/plain'), '${target.id}')"
+                         onclick="c2DropItem(c2SelectedGardenItem, '${target.id}')"
+                         class="w-24 h-24 rounded-3xl flex flex-col items-center justify-center border-4 border-dashed transition-all cursor-pointer
+                         ${c2Matched[target.id]
+                           ? 'bg-emerald-100 border-emerald-500 border-solid shadow-md'
+                           : 'bg-white/80 border-amber-400 hover:bg-amber-100'}">
+                      <span class="text-4xl ${c2Matched[target.id] ? '' : 'grayscale opacity-30'}">${target.emoji}</span>
+                      <span class="text-xs font-bold text-slate-600 mt-1">${c2Matched[target.id] ? 'বসে গেছে! ✅' : target.hint}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME 2.2: Interactive Virtual Keyboard & Name Typing -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-sky-300 shadow-md space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="bg-sky-100 text-sky-900 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ২ • কিবোর্ড জাদু ও নাম টাইপিং</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">নিচের কিবোর্ডে ক্লিক করে নিজের নাম টাইপ করো!</h3>
+              </div>
+              <div class="flex gap-2">
+                <span class="bg-amber-100 text-amber-900 px-3 py-1 rounded-xl text-xs font-extrabold border border-amber-300">Spacebar = ফাঁক</span>
+                <span class="bg-rose-100 text-rose-900 px-3 py-1 rounded-xl text-xs font-extrabold border border-rose-300">Backspace = মুছুন</span>
+              </div>
+            </div>
+
+            <!-- Typed Screen Display -->
+            <div class="bg-slate-900 text-emerald-400 rounded-2xl p-4 border-4 border-slate-700 flex items-center justify-between gap-3">
+              <div class="font-mono text-2xl sm:text-3xl font-extrabold tracking-widest min-h-[40px] flex items-center">
+                <span>${c2TypedText || 'MINI'}</span>
+                <span class="inline-block w-3 h-7 bg-amber-400 ml-1 animate-pulse"></span>
+              </div>
+              <button onclick="c2CheckTypingDone()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-sm">
+                ✅ নাম লেখা শেষ!
+              </button>
+            </div>
+
+            <!-- Virtual Keyboard -->
+            <div class="bg-slate-200 p-3 sm:p-4 rounded-3xl border-2 border-slate-300 space-y-2 max-w-3xl mx-auto">
+              ${keyRows.map(row => `
+                <div class="flex justify-center gap-1.5 sm:gap-2">
+                  ${row.map(k => `
+                    <button onclick="c2PressKey('${k}')" class="btn-3d bg-white hover:bg-sky-100 text-slate-900 font-extrabold w-8 h-10 sm:w-11 sm:h-12 rounded-xl border-b-4 border-slate-400 shadow text-sm sm:text-base">
+                      ${k}
+                    </button>
+                  `).join('')}
+                </div>
+              `).join('')}
+              <!-- Special Keys Row: Spacebar, Backspace, Enter -->
+              <div class="flex justify-center gap-2 pt-1">
+                <button onclick="c2PressKey('SPACE')" class="btn-3d bg-amber-300 hover:bg-amber-200 text-amber-950 font-extrabold px-8 sm:px-16 h-11 rounded-xl border-b-4 border-amber-500 shadow text-xs sm:text-sm">
+                  Spacebar (ফাঁক)
+                </button>
+                <button onclick="c2PressKey('BACKSPACE')" class="btn-3d bg-rose-300 hover:bg-rose-200 text-rose-950 font-extrabold px-4 h-11 rounded-xl border-b-4 border-rose-500 shadow text-xs sm:text-sm">
+                  ⌫ Backspace
+                </button>
+                <button onclick="c2CheckTypingDone()" class="btn-3d bg-emerald-300 hover:bg-emerald-200 text-emerald-950 font-extrabold px-4 h-11 rounded-xl border-b-4 border-emerald-500 shadow text-xs sm:text-sm">
+                  ↵ Enter
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ` + footer;
+    }
+
+    function c2PickItem(id) {
+      if (c2Matched[id]) return;
+      SoundFX.click();
+      c2SelectedGardenItem = id;
+      renderActiveChapter();
+    }
+
+    function c2DropItem(draggedId, targetId) {
+      if (!draggedId) {
+        showToast('প্রথমে একটি ছবি বাছো!', 'বাম পাশ থেকে ফুল, তারা বা আপেলে ক্লিক করো বা টেনে আনো।', '👆');
+        return;
+      }
+      if (draggedId === targetId) {
+        c2Matched[targetId] = true;
+        c2SelectedGardenItem = null;
+        SoundFX.snap();
+        renderActiveChapter();
+        if (c2Matched.flower && c2Matched.star && c2Matched.heart) {
+          awardTaskStar('c2_drag', 'ড্র্যাগ-অ্যান্ড-ড্রপ ডিজিটাল বাগান');
+        }
+      } else {
+        SoundFX.wrong();
+        showToast('ছায়াটি মেলেনি!', 'সঠিক ছায়ার ওপর বসাও।', '🤔');
+      }
+    }
+
+    function c2ResetGarden() {
+      SoundFX.click();
+      c2Matched = { flower: false, star: false, heart: false };
+      c2SelectedGardenItem = null;
+      renderActiveChapter();
+    }
+
+    function c2PressKey(key) {
+      SoundFX.keyPress();
+      if (key === 'SPACE') {
+        c2TypedText += ' ';
+      } else if (key === 'BACKSPACE') {
+        c2TypedText = c2TypedText.slice(0, -1);
+      } else {
+        if (c2TypedText.length < 18) c2TypedText += key;
+      }
+      renderActiveChapter();
+    }
+
+    function c2CheckTypingDone() {
+      if (c2TypedText.trim().length >= 2) {
+        if (!appState.studentName) {
+          appState.studentName = c2TypedText.trim();
+          saveState();
+        }
+        awardTaskStar('c2_typing', 'কিবোর্ডে নাম টাইপ করা');
+      } else {
+        SoundFX.wrong();
+        showToast('কমপক্ষে ২টি অক্ষর টাইপ করো!', 'কিবোর্ডের অক্ষর চেপে তোমার নাম লেখো।', '⌨️');
+      }
+    }
+
+    /* ==========================================================================
+       10. CLASS 3: ভিজ্যুয়াল ব্লক কোডিং—নির্দেশনা সাজাই (Robot Grid Maze)
+       ========================================================================== */
+    let c3Robot = { r: 1, c: 1, dir: 0 }; // dir: 0=Right, 1=Down, 2=Left, 3=Up
+    let c3Commands = [];
+    let c3Running = false;
+    let c3DebugFixed = false;
+
+    function renderChapter3() {
+      const header = renderChapterHeaderCard(
+        3,
+        'ভিজ্যুয়াল ব্লক কোডিং—নির্দেশনা সাজাই',
+        'মিনি রোবটকে একটি তারার কাছে যেতে হবে। সে শুধু তোমার নির্দেশনা বুঝবে: সামনে যাও, ডানে ঘোরো, বামে ঘোরো। লাল বাধা এড়িয়ে সঠিক ক্রম (Sequence) সাজাও!',
+        [
+          'কোড হলো নির্দেশনার সমষ্টি—এটি বুঝবে।',
+          'Sequence বা ধাপে ধাপে নির্দেশনা সাজাতে পারবে।',
+          'ব্লক জুড়ে চরিত্র/রোবটকে সরাতে পারবে ও ভুল ঠিক (Debugging) করতে পারবে।'
+        ],
+        [
+          'অ্যালগরিদম হলো কোনো কাজ করার সাজানো ধাপ।',
+          'Sequence মানে নির্দেশনার সঠিক ক্রম।',
+          'Start / সবুজ পতাকা চাপলে প্রোগ্রাম শুরু হয়।',
+          'Debugging মানে ভুল খুঁজে পরীক্ষা করে ঠিক করা।'
+        ],
+        'from-amber-500 to-orange-600'
+      );
+
+      const footer = renderChapterFooter(
+        3,
+        'আমি ৩–৫টি নির্দেশনা সঠিক ক্রমে সাজাতে এবং একটি ব্লক প্রোগ্রাম চালাতে পারি।',
+        'কোড চালানোর আগে কী হবে অনুমান করো। ভুল হলে ব্লক মুছে না ফেলে আগে কোথায় ভুল তা খুঁজে দেখো।',
+        'নিজের স্কুলে যাওয়ার ৪টি ধাপ ছবি দিয়ে সাজাও।'
+      );
+
+      const dirArrows = ['➡️', '⬇️', '⬅️', '⬆️'];
+
+      return header + `
+        <div class="space-y-6">
+          <!-- GAME 3.1: Interactive Robot Grid Maze (Figure 3.1) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-amber-300 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="bg-amber-100 text-amber-950 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ১ • ছবি ৩.১: রোবট গ্রিড চ্যালেঞ্জ</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">লাল বাধা এড়িয়ে মিনি রোবটকে সোনালি তারার কাছে নাও!</h3>
+              </div>
+              <div class="text-xs font-extrabold bg-sky-100 text-sky-900 px-3 py-1.5 rounded-xl border border-sky-300">
+                রোবটের মুখ: ${dirArrows[c3Robot.dir]} দিকে
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- 5x7 Interactive Grid -->
+              <div class="lg:col-span-7 bg-slate-100 p-4 rounded-3xl border-2 border-slate-300 overflow-x-auto">
+                <div class="grid grid-cols-7 gap-1.5 min-w-[320px] max-w-md mx-auto">
+                  ${Array.from({ length: 5 }).map((_, r) =>
+                    Array.from({ length: 7 }).map((__, c) => {
+                      const isRobot = c3Robot.r === r && c3Robot.c === c;
+                      const isObstacle = (r === 2 && c === 3);
+                      const isStar = (r === 3 && c === 5);
+                      return `
+                        <div class="aspect-square rounded-2xl border-2 flex items-center justify-center text-2xl sm:text-3xl transition-all
+                          ${isObstacle ? 'bg-rose-500 border-rose-700 shadow-inner' : isStar ? 'bg-amber-100 border-amber-400' : 'bg-white border-slate-300'}">
+                          ${isRobot ? `<div class="relative flex items-center justify-center"><span class="animate-bounce">🤖</span><span class="absolute -top-2 -right-2 text-xs bg-sky-600 text-white rounded-full px-1">${dirArrows[c3Robot.dir]}</span></div>` : ''}
+                          ${!isRobot && isStar ? '⭐' : ''}
+                          ${isObstacle ? '🧱' : ''}
+                        </div>
+                      `;
+                    }).join('')
+                  ).join('')}
+                </div>
+                <div class="text-center text-xs font-bold text-slate-600 mt-3">
+                  ইঙ্গিত: ডানে ৪ ঘর গিয়ে, ডানে ঘুরে (নিচে) ২ ঘর যাও!
+                </div>
+              </div>
+
+              <!-- Block Palette & Sequence Builder -->
+              <div class="lg:col-span-5 space-y-4">
+                <!-- Available Command Blocks -->
+                <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-200">
+                  <div class="text-xs font-extrabold text-sky-900 mb-2">১. কোড ব্লকে ক্লিক করে যোগ করো:</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="c3AddBlock('MOVE')" class="btn-3d bg-blue-500 hover:bg-blue-400 text-white font-extrabold py-2.5 px-3 rounded-2xl border-b-4 border-blue-700 text-sm flex items-center justify-center gap-1.5">
+                      <span>⬆️</span> সামনে যাও
+                    </button>
+                    <button onclick="c3AddBlock('RIGHT')" class="btn-3d bg-purple-500 hover:bg-purple-400 text-white font-extrabold py-2.5 px-3 rounded-2xl border-b-4 border-purple-700 text-sm flex items-center justify-center gap-1.5">
+                      <span>↪️</span> ডানে ঘোরো
+                    </button>
+                    <button onclick="c3AddBlock('LEFT')" class="btn-3d bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold py-2.5 px-3 rounded-2xl border-b-4 border-indigo-700 text-sm flex items-center justify-center gap-1.5">
+                      <span>↩️</span> বামে ঘোরো
+                    </button>
+                    <button onclick="c3ClearBlocks()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-2.5 px-3 rounded-2xl border-b-4 border-slate-400 text-sm">
+                      🗑️ সব মুছো
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Sequence Workspace -->
+                <div class="bg-amber-50/70 p-4 rounded-2xl border-2 border-amber-300 min-h-[120px]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold text-amber-950">২. তোমার সাজানো ব্লক (${c3Commands.length}টি):</span>
+                    <span class="bg-emerald-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">🚩 Start</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${c3Commands.length === 0 ? '<span class="text-slate-400 text-sm font-semibold">উপরের ব্লক চেপে নির্দেশনা যোগ করো...</span>' : ''}
+                    ${c3Commands.map((cmd, idx) => {
+                      const label = cmd === 'MOVE' ? '⬆️ সামনে' : cmd === 'RIGHT' ? '↪️ ডানে' : '↩️ বামে';
+                      const bg = cmd === 'MOVE' ? 'bg-blue-500' : cmd === 'RIGHT' ? 'bg-purple-500' : 'bg-indigo-500';
+                      return `
+                        <span onclick="c3RemoveBlock(${idx})" title="মুছতে ক্লিক করো" class="cursor-pointer ${bg} text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow flex items-center gap-1">
+                          ${idx + 1}. ${label} ✕
+                        </span>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Run Green Flag Button -->
+                <div class="flex gap-2">
+                  <button onclick="c3RunProgram()" class="btn-3d flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-3 rounded-2xl border-b-4 border-emerald-700 text-base flex items-center justify-center gap-2 shadow-md">
+                    <span>🚩</span> প্রোগ্রাম চালাও (Start)
+                  </button>
+                  <button onclick="c3ResetRobot()" class="btn-3d bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold px-4 py-3 rounded-2xl border-b-4 border-amber-400 text-sm">
+                    🔄 রিসেট
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME 3.2: Debugging Challenge -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-rose-200 shadow-md">
+            <span class="bg-rose-100 text-rose-900 font-extrabold px-3 py-1 rounded-full text-xs">অনুশীলন ২ • Debugging (ভুল খুঁজে ঠিক করো)</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-2">সমস্যা: রোবটকে আগে “থামো (Stop)” বলা হয়েছে, তারপর “চলো (Move)” বলা হয়েছে। তাই রোবট নড়ছে না! কী বদলাবে?</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+              <button onclick="SoundFX.wrong(); showToast('আবার ভাবো!', 'আগে থামলে রোবট চলবে কীভাবে?', '🐞')"
+                class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-400 bg-slate-50 text-left font-bold text-slate-800">
+                (ক) সব ব্লক মুছে দিয়ে কম্পিউটার বন্ধ করব
+              </button>
+              <button onclick="c3DebugFixed=true; awardTaskStar('c3_debug', 'Debugging ভুল ঠিক করা')"
+                class="p-4 rounded-2xl border-2 ${c3DebugFixed ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-emerald-400 bg-slate-50'} text-left font-bold text-slate-800">
+                (খ) ব্লকের ক্রম বদলে আগে Start → Move → তারপর Stop সাজাব ✅
+              </button>
+            </div>
+          </div>
+        </div>
+      ` + footer;
+    }
+
+    function c3AddBlock(cmd) {
+      if (c3Running) return;
+      if (c3Commands.length >= 12) {
+        showToast('সর্বোচ্চ ১২টি ব্লক!', 'এবার সবুজ পতাকা চেপে পরীক্ষা করো।', '🚩');
+        return;
+      }
+      SoundFX.snap();
+      c3Commands.push(cmd);
+      renderActiveChapter();
+    }
+
+    function c3RemoveBlock(idx) {
+      if (c3Running) return;
+      SoundFX.click();
+      c3Commands.splice(idx, 1);
+      renderActiveChapter();
+    }
+
+    function c3ClearBlocks() {
+      if (c3Running) return;
+      SoundFX.click();
+      c3Commands = [];
+      c3ResetRobot();
+    }
+
+    function c3ResetRobot() {
+      c3Running = false;
+      c3Robot = { r: 1, c: 1, dir: 0 };
+      renderActiveChapter();
+    }
+
+    async function c3RunProgram() {
+      if (c3Running) return;
+      if (c3Commands.length === 0) {
+        SoundFX.wrong();
+        showToast('ব্লক খালি!', 'প্রথমে সামনে বা ডানে যাওয়ার ব্লক যোগ করো।', '🧩');
+        return;
+      }
+
+      c3Robot = { r: 1, c: 1, dir: 0 };
+      c3Running = true;
+      renderActiveChapter();
+
+      const dr = [0, 1, 0, -1];
+      const dc = [1, 0, -1, 0];
+
+      for (let i = 0; i < c3Commands.length; i++) {
+        await new Promise(res => setTimeout(res, 480));
+        const cmd = c3Commands[i];
+        if (cmd === 'RIGHT') {
+          c3Robot.dir = (c3Robot.dir + 1) % 4;
+          SoundFX.step();
+        } else if (cmd === 'LEFT') {
+          c3Robot.dir = (c3Robot.dir + 3) % 4;
+          SoundFX.step();
+        } else if (cmd === 'MOVE') {
+          const nr = c3Robot.r + dr[c3Robot.dir];
+          const nc = c3Robot.c + dc[c3Robot.dir];
+          if (nr < 0 || nr >= 5 || nc < 0 || nc >= 7) {
+            SoundFX.wrong();
+            showToast('সীমানার বাইরে!', 'রোবট গ্রিডের দেয়ালে ধাক্কা খেয়েছে। আবার চেষ্টা করো!', '💥');
+            c3Running = false;
+            return;
+          }
+          if (nr === 2 && nc === 3) {
+            SoundFX.wrong();
+            showToast('লাল বাধায় ধাক্কা!', 'লাল ব্লক এড়িয়ে অন্য পথ সাজাও (Debugging)!', '🧱');
+            c3Running = false;
+            return;
+          }
+          c3Robot.r = nr;
+          c3Robot.c = nc;
+          SoundFX.step();
+        }
+        renderActiveChapter();
+
+        if (c3Robot.r === 3 && c3Robot.c === 5) {
+          c3Running = false;
+          awardTaskStar('c3_maze', 'রোবট গ্রিড ব্লক কোডিং');
+          return;
+        }
+      }
+
+      c3Running = false;
+      SoundFX.wrong();
+      showToast('তারার কাছে পৌঁছায়নি!', 'আরও কয়েকটি ব্লক যোগ করে দেখো।', '⭐');
+    }
+
+    /* ==========================================================================
+       11. CLASS 4: মজার গেম ও অ্যানিমেশন (Mini Animation & Storyboard Studio)
+       ========================================================================== */
+    let c4Sprite = '🐱';
+    let c4Stage = 'park';
+    let c4Speech = 'হ্যালো বন্ধু! চলো খেলি!';
+    let c4SpriteX = 15;
+    let c4AnimClass = '';
+    let c4ShowBubble = false;
+    let c4Frames = { start: 'বিড়াল বাগানে এল 🐱', mid: 'সে আনন্দে লাফ দিল 🦘', end: 'বন্ধুকে পেয়ে খুশি হলো 🎉' };
+
+    function renderChapter4() {
+      const header = renderChapterHeaderCard(
+        4,
+        'মজার গেম ও অ্যানিমেশন',
+        'একটি ছোট্ট বিড়াল তার বন্ধুকে খুঁজছে। সে হাঁটবে, লাফ দেবে, কথা বলবে এবং বন্ধুকে পেলে খুশি হবে। তুমি কি এই গল্পটিকে চলমান ছবিতে পরিণত করতে পারবে?',
+        [
+          'Sprite/চরিত্র ও Stage/পটভূমি চিনবে।',
+          'চরিত্রকে নড়াতে ও কথা বলাতে পারবে।',
+          'Start/ইভেন্ট দিয়ে অ্যানিমেশন চালু করতে পারবে।'
+        ],
+        [
+          'Sprite হলো পর্দার চরিত্র বা বস্তু।',
+          'Stage হলো গল্পের পটভূমি।',
+          'Motion ব্লক চরিত্রকে নড়ায়; Looks ব্লক কথা/চেহারা বদলায়।',
+          'Storyboard হলো গল্পের দৃশ্যগুলো আগে থেকে সাজানোর পরিকল্পনা।'
+        ],
+        'from-pink-500 to-rose-600'
+      );
+
+      const footer = renderChapterFooter(
+        4,
+        'আমি চরিত্র ও পটভূমি ব্যবহার করে একটি ছোট অ্যানিমেশন বানাতে পারি।',
+        'অন্যের ছবি/নাম অনুমতি ছাড়া ব্যবহার করবে না। নিজের তৈরি চরিত্র ব্যবহার করাই সবচেয়ে ভালো।',
+        'তোমার গল্পের জন্য একটি নতুন দৃশ্য আঁকো এবং চরিত্রের সংলাপ বলো।'
+      );
+
+      const stageStyles = {
+        park: 'from-sky-300 via-sky-100 to-emerald-400',
+        space: 'from-indigo-950 via-purple-900 to-slate-900',
+        beach: 'from-cyan-300 via-amber-100 to-amber-300'
+      };
+
+      return header + `
+        <div class="space-y-6">
+          <!-- STUDIO 4.1: Interactive Sprite & Stage Animation Maker -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-pink-300 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="bg-pink-100 text-pink-900 font-extrabold px-3 py-1 rounded-full text-xs">স্টুডিও ১ • Sprite ও Stage অ্যানিমেশন</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">চরিত্র ও পটভূমি বেছে নিয়ে অ্যানিমেশন চালাও!</h3>
+              </div>
+              <button onclick="c4PlayFullAnimation()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold px-5 py-2.5 rounded-2xl border-b-4 border-emerald-700 text-base flex items-center gap-2 shadow">
+                <span>🚩</span> সবুজ পতাকা (Play)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Live Stage Preview -->
+              <div class="lg:col-span-7">
+                <div class="relative h-64 sm:h-72 rounded-3xl bg-gradient-to-b ${stageStyles[c4Stage]} border-4 border-slate-300 overflow-hidden shadow-inner flex items-end p-6">
+                  <!-- Decorative Stage Elements -->
+                  ${c4Stage === 'park' ? '<div class="absolute top-4 right-6 text-4xl">☀️</div><div class="absolute bottom-8 right-8 text-5xl">🌳</div><div class="absolute bottom-6 left-6 text-3xl">🌷</div>' : ''}
+                  ${c4Stage === 'space' ? '<div class="absolute top-5 left-8 text-3xl">🪐</div><div class="absolute top-8 right-10 text-2xl">✨</div><div class="absolute bottom-8 right-8 text-4xl">🚀</div>' : ''}
+                  ${c4Stage === 'beach' ? '<div class="absolute top-4 left-6 text-4xl">☀️</div><div class="absolute bottom-6 right-8 text-5xl">🌴</div>' : ''}
+
+                  <!-- Animated Sprite -->
+                  <div style="left: ${c4SpriteX}%" class="relative transition-all duration-500 flex flex-col items-center ${c4AnimClass}">
+                    ${c4ShowBubble ? `
+                      <div class="mb-2 bg-white text-slate-900 font-extrabold text-sm px-4 py-2 rounded-2xl shadow-lg border-2 border-pink-400 whitespace-nowrap animate-pop">
+                        💬 ${c4Speech}
+                      </div>
+                    ` : ''}
+                    <div class="text-6xl sm:text-7xl drop-shadow-md cursor-pointer" onclick="c4ActionHop()">${c4Sprite}</div>
+                  </div>
+                </div>
+
+                <!-- Motion & Looks Action Blocks -->
+                <div class="grid grid-cols-3 gap-2.5 mt-3">
+                  <button onclick="c4ActionWalk()" class="btn-3d bg-blue-500 hover:bg-blue-400 text-white font-extrabold py-2.5 rounded-2xl border-b-4 border-blue-700 text-sm">
+                    🚶 ১০ ধাপ হাঁটো (Motion)
+                  </button>
+                  <button onclick="c4ActionHop()" class="btn-3d bg-amber-500 hover:bg-amber-400 text-white font-extrabold py-2.5 rounded-2xl border-b-4 border-amber-700 text-sm">
+                    🦘 লাফ দাও (Motion)
+                  </button>
+                  <button onclick="c4ActionSpeak()" class="btn-3d bg-purple-500 hover:bg-purple-400 text-white font-extrabold py-2.5 rounded-2xl border-b-4 border-purple-700 text-sm">
+                    💬 কথা বলো (Looks)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Controls: Choose Sprite, Stage & Dialogue -->
+              <div class="lg:col-span-5 space-y-4 bg-pink-50/60 p-4 rounded-3xl border-2 border-pink-200">
+                <div>
+                  <label class="block text-xs font-extrabold text-pink-950 mb-1.5">১. চরিত্র (Sprite) বাছো:</label>
+                  <div class="flex gap-2">
+                    ${['🐱', '🤖', '🐧', '🐰'].map(sp => `
+                      <button onclick="c4Sprite='${sp}'; SoundFX.click(); renderActiveChapter();"
+                        class="text-3xl p-2.5 rounded-2xl border-2 ${c4Sprite === sp ? 'bg-pink-200 border-pink-500 scale-105' : 'bg-white border-slate-200'}">
+                        ${sp}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-pink-950 mb-1.5">২. পটভূমি (Stage) বাছো:</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    ${[
+                      { id: 'park', label: '🌳 বাগান' },
+                      { id: 'space', label: '🚀 মহাকাশ' },
+                      { id: 'beach', label: '🏖️ সমুদ্রসৈকত' }
+                    ].map(st => `
+                      <button onclick="c4Stage='${st.id}'; SoundFX.click(); renderActiveChapter();"
+                        class="py-2 px-2 rounded-xl border-2 font-bold text-xs ${c4Stage === st.id ? 'bg-sky-600 text-white border-sky-800' : 'bg-white text-slate-700 border-slate-200'}">
+                        ${st.label}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-pink-950 mb-1">৩. চরিত্র কী বলবে? (Looks ব্লক):</label>
+                  <input type="text" value="${c4Speech}" oninput="c4Speech=this.value" class="w-full px-3.5 py-2 rounded-xl border-2 border-pink-300 font-bold text-sm bg-white" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TASK 4.2: 3-Frame Storyboard (Figure 4.1) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-sky-200 shadow-md">
+            <span class="bg-sky-100 text-sky-900 font-extrabold px-3 py-1 rounded-full text-xs">অনুশীলন ২ • ছবি ৪.১: ৩ ফ্রেমে Storyboard</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1 mb-4">তোমার গল্পের শুরু, মাঝখান ও শেষ সাজাও:</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-3xl bg-sky-50 border-2 border-sky-300">
+                <div class="font-extrabold text-sky-900 mb-1">ফ্রেম ১: শুরু (Start)</div>
+                <input type="text" value="${c4Frames.start}" oninput="c4Frames.start=this.value" class="w-full p-2.5 rounded-xl border border-sky-300 font-semibold text-sm bg-white" />
+              </div>
+              <div class="p-4 rounded-3xl bg-amber-50 border-2 border-amber-300">
+                <div class="font-extrabold text-amber-900 mb-1">ফ্রেম ২: মাঝখান (Middle)</div>
+                <input type="text" value="${c4Frames.mid}" oninput="c4Frames.mid=this.value" class="w-full p-2.5 rounded-xl border border-amber-300 font-semibold text-sm bg-white" />
+              </div>
+              <div class="p-4 rounded-3xl bg-emerald-50 border-2 border-emerald-300">
+                <div class="font-extrabold text-emerald-900 mb-1">ফ্রেম ৩: শেষ (End)</div>
+                <input type="text" value="${c4Frames.end}" oninput="c4Frames.end=this.value" class="w-full p-2.5 rounded-xl border border-emerald-300 font-semibold text-sm bg-white" />
+              </div>
+            </div>
+            <div class="mt-4 flex justify-end">
+              <button onclick="awardTaskStar('c4_story', '৩ ফ্রেমের Storyboard তৈরি')" class="btn-3d bg-pink-500 hover:bg-pink-400 text-white font-extrabold px-5 py-2.5 rounded-2xl border-b-4 border-pink-700 text-sm">
+                ⭐ Storyboard সংরক্ষণ ও তারা নাও
+              </button>
+            </div>
+          </div>
+        </div>
+      ` + footer;
+    }
+
+    function c4ActionWalk() {
+      SoundFX.step();
+      c4SpriteX = c4SpriteX >= 65 ? 10 : c4SpriteX + 18;
+      renderActiveChapter();
+    }
+
+    function c4ActionHop() {
+      SoundFX.snap();
+      c4AnimClass = 'animate-hop';
+      renderActiveChapter();
+      setTimeout(() => { c4AnimClass = ''; }, 750);
+    }
+
+    function c4ActionSpeak() {
+      SoundFX.correct();
+      c4ShowBubble = true;
+      renderActiveChapter();
+    }
+
+    async function c4PlayFullAnimation() {
+      c4SpriteX = 10;
+      c4ShowBubble = false;
+      renderActiveChapter();
+
+      await new Promise(r => setTimeout(r, 300));
+      c4ActionWalk();
+      await new Promise(r => setTimeout(r, 500));
+      c4ActionHop();
+      await new Promise(r => setTimeout(r, 700));
+      c4ActionSpeak();
+      awardTaskStar('c4_anim', 'অ্যানিমেশন তৈরি ও চালানো');
+    }
+
+    /* ==========================================================================
+       12. CLASS 5: সৃজনশীল চিন্তা—সমস্যা খুঁজি, সমাধান বানাই (2 Path Planner)
+       ========================================================================== */
+    let c5Paths = { 1: [], 2: [] };
+    let c5ActivePath = 1;
+    let c5CarPos = { r: 1, c: 1 };
+
+    function renderChapter5() {
+      const header = renderChapterHeaderCard(
+        5,
+        'সৃজনশীল চিন্তা—সমস্যা খুঁজি, সমাধান বানাই',
+        'বৃষ্টির পরে মিনির শহরের রাস্তায় পানি জমেছে। খেলনা গাড়িটি স্কুলে যেতে পারছে না। তুমি কি এমন দুটি নিরাপদ পথ বানাতে পারবে, যাতে গাড়িটি লাল বাধা এড়িয়ে স্কুলে পৌঁছায়?',
+        [
+          'সমস্যা ও সমাধান আলাদা করতে পারবে।',
+          'সমস্যাকে ছোট ছোট ধাপে ভাগ (Decomposition) করবে।',
+          'কমপক্ষে দুটি সমাধান ভাববে ও কোনটি সহজ তা তুলনা করবে।'
+        ],
+        [
+          'Creative Thinking মানে নতুনভাবে ভাবা।',
+          'Decomposition মানে বড় সমস্যাকে ছোট অংশে ভাগ করা।',
+          'পরিকল্পনা: ভাবো → আঁকো → বানাও → পরীক্ষা করো → উন্নত করো।',
+          'একটি সমস্যার একাধিক সমাধান থাকতে পারে।'
+        ],
+        'from-teal-500 to-cyan-600'
+      );
+
+      const footer = renderChapterFooter(
+        5,
+        'আমি সমস্যা বুঝে অন্তত দুটি সমাধান ভাবতে ও একটি পরীক্ষা করতে পারি।',
+        'বন্ধুর ভিন্ন আইডিয়াকে সম্মান করো। প্রথম চেষ্টায় কাজ না করলে নতুনভাবে চেষ্টা করো।',
+        'বাড়ির একটি ছোট সমস্যা বেছে নিয়ে ৩ ধাপের সমাধান আঁকো।'
+      );
+
+      const currentPath = c5Paths[c5ActivePath];
+
+      return header + `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-teal-300 shadow-md space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="bg-teal-100 text-teal-900 font-extrabold px-3 py-1 rounded-full text-xs">খেলা • ছবি ৫.১: বিকল্প নিরাপদ পথ পরিকল্পনা</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">গ্রিডের ঘরে ক্লিক করে গাড়ি 🚗 থেকে স্কুল/তারা ⭐ পর্যন্ত দুটি পথ আঁকো!</h3>
+            </div>
+            <!-- Switch between Path 1 and Path 2 -->
+            <div class="flex gap-2">
+              <button onclick="c5SwitchPath(1)" class="btn-3d px-4 py-2 rounded-2xl font-extrabold text-sm border-2 ${c5ActivePath === 1 ? 'bg-teal-600 text-white border-teal-800' : 'bg-teal-50 text-teal-900 border-teal-300'}">
+                🛣️ পথ ১ (${c5Paths[1].length} ধাপ)
+              </button>
+              <button onclick="c5SwitchPath(2)" class="btn-3d px-4 py-2 rounded-2xl font-extrabold text-sm border-2 ${c5ActivePath === 2 ? 'bg-indigo-600 text-white border-indigo-800' : 'bg-indigo-50 text-indigo-900 border-indigo-300'}">
+                🛤️ পথ ২ (${c5Paths[2].length} ধাপ)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Interactive Path Drawing Grid -->
+            <div class="lg:col-span-7 bg-slate-100 p-4 rounded-3xl border-2 border-slate-300 overflow-x-auto">
+              <div class="grid grid-cols-7 gap-1.5 min-w-[320px] max-w-md mx-auto">
+                ${Array.from({ length: 5 }).map((_, r) =>
+                  Array.from({ length: 7 }).map((__, c) => {
+                    const isStart = (r === 1 && c === 1);
+                    const isObstacle = (r === 2 && c === 3) || (r === 1 && c === 4);
+                    const isGoal = (r === 3 && c === 5);
+                    const isCar = (c5CarPos.r === r && c5CarPos.c === c);
+                    const stepIdx = currentPath.findIndex(p => p.r === r && p.c === c);
+
+                    return `
+                      <button onclick="c5ToggleTile(${r}, ${c})"
+                        class="aspect-square rounded-2xl border-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold transition-all
+                        ${isObstacle ? 'bg-rose-500 border-rose-700 cursor-not-allowed'
+                          : isGoal ? 'bg-amber-200 border-amber-500'
+                          : stepIdx !== -1 ? (c5ActivePath === 1 ? 'bg-teal-200 border-teal-500 text-teal-950' : 'bg-indigo-200 border-indigo-500 text-indigo-950')
+                          : 'bg-white border-slate-300 hover:bg-sky-50'}">
+                        ${isCar ? '🚗' : isObstacle ? '💧' : isGoal ? '🏫' : stepIdx !== -1 ? (stepIdx + 1) : isStart ? '🚩' : ''}
+                      </button>
+                    `;
+                  }).join('')
+                ).join('')}
+              </div>
+            </div>
+
+            <!-- Path Comparison & Test Controls -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="bg-teal-50 p-4 rounded-2xl border-2 border-teal-200 space-y-2">
+                <div class="font-extrabold text-teal-950 text-base">কীভাবে খেলবে?</div>
+                <p class="text-sm text-slate-700 font-semibold">১. গাড়ি (🚗) এর পাশের সাদা ঘরে ক্লিক করে ধাপ ১, ২, ৩ করে স্কুল (🏫) পর্যন্ত পথ আঁকো। (পানি 💧 এড়িয়ে চলো!)</p>
+                <p class="text-sm text-slate-700 font-semibold">২. <strong>পথ ১</strong> ও <strong>পথ ২</strong>—দুটি আলাদা বিকল্প পথ তৈরি করো।</p>
+              </div>
+
+              <!-- Comparison Box -->
+              <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-300">
+                <div class="text-xs font-extrabold text-amber-900 uppercase mb-1">📊 দুটি পথের তুলনা</div>
+                <div class="flex justify-between text-sm font-bold text-slate-800">
+                  <span>পথ ১: ${c5Paths[1].length} ধাপ</span>
+                  <span>পথ ২: ${c5Paths[2].length} ধাপ</span>
+                </div>
+                <div class="text-xs font-bold text-emerald-700 mt-1">
+                  ${c5Paths[1].length > 0 && c5Paths[2].length > 0
+                    ? (c5Paths[1].length <= c5Paths[2].length ? '💡 পথ ১-এ কম বা সমান ধাপ লেগেছে!' : '💡 পথ ২-এ কম ধাপ লেগেছে!')
+                    : 'দুটি পথ আঁকলে কোনটি সহজ তা এখানে দেখাবে!'}
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <button onclick="c5TestDrive()" class="btn-3d flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-3 rounded-2xl border-b-4 border-emerald-700 text-sm">
+                  🚗 গাড়ি চালিয়ে পরীক্ষা করো
+                </button>
+                <button onclick="c5ClearActivePath()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold px-4 py-3 rounded-2xl border-b-4 border-slate-400 text-sm">
+                  🗑️ পথ মুছো
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ` + footer;
+    }
+
+    function c5SwitchPath(num) {
+      SoundFX.click();
+      c5ActivePath = num;
+      c5CarPos = { r: 1, c: 1 };
+      renderActiveChapter();
+    }
+
+    function c5ToggleTile(r, c) {
+      if ((r === 1 && c === 1) || (r === 2 && c === 3) || (r === 1 && c === 4)) {
+        SoundFX.wrong();
+        showToast('পানি জমে আছে!', 'লাল পানির বাধা এড়িয়ে অন্য ঘরে ক্লিক করো।', '💧');
+        return;
+      }
+      const path = c5Paths[c5ActivePath];
+      const existingIdx = path.findIndex(p => p.r === r && p.c === c);
+      if (existingIdx !== -1) {
+        SoundFX.click();
+        c5Paths[c5ActivePath] = path.slice(0, existingIdx);
+      } else {
+        const last = path.length > 0 ? path[path.length - 1] : { r: 1, c: 1 };
+        const dist = Math.abs(last.r - r) + Math.abs(last.c - c);
+        if (dist !== 1) {
+          SoundFX.wrong();
+          showToast('পাশের ঘরে ক্লিক করো!', 'গাড়ির পথ এক ঘর এক ঘর করে পাশাপাশি হতে হবে।', '👆');
+          return;
+        }
+        SoundFX.snap();
+        path.push({ r, c });
+      }
+      renderActiveChapter();
+    }
+
+    function c5ClearActivePath() {
+      SoundFX.click();
+      c5Paths[c5ActivePath] = [];
+      c5CarPos = { r: 1, c: 1 };
+      renderActiveChapter();
+    }
+
+    async function c5TestDrive() {
+      const path = c5Paths[c5ActivePath];
+      if (path.length === 0) {
+        SoundFX.wrong();
+        showToast('পথ আঁকা হয়নি!', 'আগে গ্রিডে ক্লিক করে স্কুল পর্যন্ত পথ আঁকো।', '🛣️');
+        return;
+      }
+      c5CarPos = { r: 1, c: 1 };
+      renderActiveChapter();
+
+      for (const step of path) {
+        await new Promise(res => setTimeout(res, 350));
+        c5CarPos = { r: step.r, c: step.c };
+        SoundFX.step();
+        renderActiveChapter();
+      }
+
+      const last = path[path.length - 1];
+      if (last.r === 3 && last.c === 5) {
+        const bothDone = c5Paths[1].length > 0 && c5Paths[2].length > 0;
+        if (bothDone) {
+          awardTaskStar('c5_paths', 'দুটি বিকল্প নিরাপদ পথ তৈরি ও পরীক্ষা');
+        } else {
+          SoundFX.correct();
+          showToast('দারুণ! স্কুল পৌঁছে গেছে!', `এবার "${c5ActivePath === 1 ? 'পথ ২' : 'পথ ১'}" বাটনে ক্লিক করে আরেকটি বিকল্প পথ আঁকো!`, '🏫');
+        }
+      } else {
+        SoundFX.wrong();
+        showToast('স্কুল পর্যন্ত পৌঁছায়নি!', 'একদম স্কুল (🏫) ঘর পর্যন্ত ক্লিক করে পথ শেষ করো।', '🏫');
+      }
+    }
+
+    /* ==========================================================================
+       13. CLASS 6: ইন্টার‌্যাক্টিভ কোডিং—ক্লিক করলে কী হবে? (Events & Quiz Maker)
+       ========================================================================== */
+    let c6SpriteClicked = false;
+    let c6QuizIndex = 0;
+    let c6QuizFeedback = null;
+    let c6ScoreStars = 0;
+
+    function renderChapter6() {
+      const header = renderChapterHeaderCard(
+        6,
+        'ইন্টার‌্যাক্টিভ কোডিং—ক্লিক করলে কী হবে?',
+        'মিনি এবার এমন গল্প বানাতে চায়, যেখানে দর্শক বোতাম চাপলে চরিত্র কথা বলবে। সঠিক উত্তর দিলে একটি তারা দেখা যাবে। এবার গল্পটি শুধু দেখা নয়—খেলাও যাবে!',
+        [
+          'ইন্টার‌্যাক্টিভ কাজের ধারণা বুঝবে।',
+          'ক্লিক বা কী চাপার Event ব্যবহার করবে।',
+          'একটি প্রশ্ন ও দুটি উত্তর দিয়ে কুইজ বানাবে এবং সঠিক/ভুল উত্তরে আলাদা প্রতিক্রিয়া যোগ করবে।'
+        ],
+        [
+          'Event হলো কোনো ঘটনা—যেমন ক্লিক বা কী চাপা।',
+          'Input হলো ব্যবহারকারীর দেওয়া নির্দেশনা; Output হলো কম্পিউটারের প্রতিক্রিয়া।',
+          'If/Then: যদি উত্তর সঠিক হয়, তবে তারকা দেখাও।'
+        ],
+        'from-indigo-500 to-violet-600'
+      );
+
+      const footer = renderChapterFooter(
+        6,
+        'আমি ক্লিক/কী চাপার মাধ্যমে একটি সহজ ইন্টার‌্যাক্টিভ কুইজ বানাতে পারি।',
+        'খেলার নাম, পাসওয়ার্ড বা ব্যক্তিগত তথ্য ইনপুট হিসেবে চাইবে না।',
+        'আরও একটি প্রশ্ন যোগ করো এবং সঠিক উত্তরে একটি নতুন তারা দেখাও।'
+      );
+
+      const qObj = appState.customQuiz;
+      const activeQ = c6QuizIndex === 0
+        ? { q: qObj.q1, a: qObj.q1OptA, b: qObj.q1OptB, ans: qObj.q1Ans }
+        : { q: qObj.q2, a: qObj.q2OptA, b: qObj.q2OptB, ans: qObj.q2Ans };
+
+      return header + `
+        <div class="space-y-6">
+          <!-- GAME 6.1: Event Click Trigger (Figure 6.1) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-indigo-300 shadow-md">
+            <span class="bg-indigo-100 text-indigo-900 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ১ • ছবি ৬.১: ক্লিক Event ও Output</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 mb-4">চরিত্রে ক্লিক করলে কী ঘটবে? (Input → Output পরীক্ষা করো)</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+              <!-- Character Sprite Click Card -->
+              <div onclick="c6TriggerSpriteEvent()" class="cursor-pointer bg-sky-100 hover:bg-sky-200 border-4 border-sky-500 rounded-3xl p-6 text-center transition-transform hover:scale-105 shadow-md">
+                <div class="text-6xl mb-2 ${c6SpriteClicked ? 'animate-dance' : ''}">🦉</div>
+                <div class="font-extrabold text-sky-950 text-lg">আমাকে ক্লিক করো!</div>
+                <div class="text-xs font-bold text-sky-700 mt-1">(Event: On Click)</div>
+              </div>
+
+              <!-- Output Speech & Star Cards -->
+              <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-5 rounded-3xl border-4 ${c6SpriteClicked ? 'bg-emerald-100 border-emerald-500' : 'bg-slate-50 border-slate-200'} text-center">
+                  <div class="text-xs font-extrabold text-emerald-800 uppercase mb-1">Output ১: সংলাপ</div>
+                  <div class="text-lg font-extrabold text-slate-900">
+                    ${c6SpriteClicked ? '💬 “দারুণ! তুমি ক্লিক Event চালু করেছ!”' : '⏳ ক্লিকের অপেক্ষায়...'}
+                  </div>
+                </div>
+                <div class="p-5 rounded-3xl border-4 ${c6SpriteClicked ? 'bg-amber-100 border-amber-400' : 'bg-slate-50 border-slate-200'} text-center">
+                  <div class="text-xs font-extrabold text-amber-800 uppercase mb-1">Output ২: পুরস্কার</div>
+                  <div class="text-4xl">
+                    ${c6SpriteClicked ? '🌟' : '☆'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME 6.2: Interactive If/Then Quiz Player & Customizer -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Live Playable Quiz -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border-4 border-amber-300 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="bg-amber-100 text-amber-950 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ২ • If/Then কুইজ খেলো</span>
+                  <span class="font-extrabold text-amber-700 text-sm">কুইজ তারা: ${c6ScoreStars} ⭐</span>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-2xl border-2 border-indigo-200 mb-4">
+                  <div class="text-xs font-extrabold text-indigo-700 mb-1">প্রশ্ন ${c6QuizIndex + 1} / 2:</div>
+                  <div class="text-xl font-extrabold text-slate-900">${activeQ.q}</div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button onclick="c6AnswerQuiz('A')" class="btn-3d p-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold border-b-4 border-sky-700 text-base text-left">
+                    (ক) ${activeQ.a}
+                  </button>
+                  <button onclick="c6AnswerQuiz('B')" class="btn-3d p-4 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white font-extrabold border-b-4 border-purple-700 text-base text-left">
+                    (খ) ${activeQ.b}
+                  </button>
+                </div>
+              </div>
+
+              <!-- If/Then Feedback Box -->
+              <div class="mt-4 p-4 rounded-2xl border-2 ${c6QuizFeedback === 'correct' ? 'bg-emerald-100 border-emerald-500 text-emerald-950' : c6QuizFeedback === 'wrong' ? 'bg-rose-100 border-rose-400 text-rose-950' : 'bg-slate-50 border-slate-200 text-slate-500'} flex items-center justify-between">
+                <div class="font-extrabold text-base">
+                  ${c6QuizFeedback === 'correct' ? '🎉 দারুণ! উত্তর সঠিক হয়েছে! ⭐' : c6QuizFeedback === 'wrong' ? '🔄 আবার চেষ্টা করো!' : 'যেকোনো একটি উত্তর বোতামে ক্লিক করো...'}
+                </div>
+                <button onclick="c6QuizIndex = (c6QuizIndex + 1) % 2; c6QuizFeedback = null; SoundFX.click(); renderActiveChapter();" class="bg-white px-3 py-1.5 rounded-xl border border-slate-300 font-bold text-xs text-slate-800">
+                  পরের প্রশ্ন →
+                </button>
+              </div>
+            </div>
+
+            <!-- Customize Your Own Question -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border-4 border-emerald-200 shadow-md space-y-3">
+              <span class="bg-emerald-100 text-emerald-900 font-extrabold px-3 py-1 rounded-full text-xs">নিজের কুইজ বানাও</span>
+              <h4 class="text-lg font-extrabold text-slate-900">প্রশ্ন ১ নিজের মতো বদলে নাও:</h4>
+              <div>
+                <label class="text-xs font-bold text-slate-600">তোমার প্রশ্ন:</label>
+                <input type="text" value="${qObj.q1}" oninput="appState.customQuiz.q1=this.value; saveState();" class="w-full p-2 rounded-xl border-2 border-slate-200 font-bold text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-xs font-bold text-slate-600">উত্তর (ক):</label>
+                  <input type="text" value="${qObj.q1OptA}" oninput="appState.customQuiz.q1OptA=this.value; saveState();" class="w-full p-2 rounded-xl border-2 border-slate-200 font-bold text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">উত্তর (খ):</label>
+                  <input type="text" value="${qObj.q1OptB}" oninput="appState.customQuiz.q1OptB=this.value; saveState();" class="w-full p-2 rounded-xl border-2 border-slate-200 font-bold text-sm" />
+                </div>
+              </div>
+              <button onclick="c6QuizIndex=0; c6QuizFeedback=null; renderActiveChapter(); showToast('কুইজ আপডেট হয়েছে!', 'এবার বাম পাশ থেকে তোমার প্রশ্নটি খেলো!', '🎮');" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-2.5 rounded-2xl border-b-4 border-emerald-700 text-sm">
+                🔄 কুইজে দেখাও
+              </button>
+            </div>
+          </div>
+        </div>
+      ` + footer;
+    }
+
+    function c6TriggerSpriteEvent() {
+      c6SpriteClicked = true;
+      renderActiveChapter();
+      awardTaskStar('c6_event', 'ক্লিক Event ও Output অনুশীলন');
+    }
+
+    function c6AnswerQuiz(choice) {
+      const qObj = appState.customQuiz;
+      const correctAns = c6QuizIndex === 0 ? qObj.q1Ans : qObj.q2Ans;
+      if (choice === correctAns) {
+        c6QuizFeedback = 'correct';
+        c6ScoreStars++;
+        renderActiveChapter();
+        awardTaskStar('c6_quiz', 'ইন্টার‌্যাক্টিভ If/Then কুইজ');
+      } else {
+        c6QuizFeedback = 'wrong';
+        SoundFX.wrong();
+        renderActiveChapter();
+      }
+    }
+
+    /* ==========================================================================
+       14. CLASS 7: AI-এর সঙ্গে পরিচিতি (AI vs Human, Pattern & Safety Shield)
+       ========================================================================== */
+    let c7SortResults = {};
+    let c7PatternGuess = null;
+    let c7PrivacyAnswers = {};
+
+    function renderChapter7() {
+      const header = renderChapterHeaderCard(
+        7,
+        'AI-এর সঙ্গে পরিচিতি',
+        'মিনির কাছে একটি স্মার্ট সহকারী আছে। সে ছবি দেখে বিড়াল আর কুকুর আলাদা করতে সাহায্য করে, কথা শুনে উত্তরও দেয়। কিন্তু একদিন সে ভুল উত্তর দিল! AI কীভাবে কাজ করে, আর কেন তার উত্তর যাচাই করতে হয়—চলো জানি।',
+        [
+          'AI-এর সহজ ধারণা ও দৈনন্দিন জীবনে দুটি উদাহরণ বলতে পারবে।',
+          'AI ভুল করতে পারে—এটি বুঝবে ও বড়দের সঙ্গে যাচাই করবে।',
+          'ব্যক্তিগত তথ্য নিরাপদ রাখার নিয়ম বলতে পারবে।'
+        ],
+        [
+          'AI বা কৃত্রিম বুদ্ধিমত্তা হলো মানুষের তৈরি প্রযুক্তি, যা তথ্য থেকে প্যাটার্ন শিখে সাহায্য করে।',
+          'AI মানুষ নয়; তার মানুষের মতো অনুভূতি বা বিবেক নেই।',
+          'AI ভুল বা অসম্পূর্ণ উত্তর দিতে পারে।',
+          'নাম, ঠিকানা, স্কুল, ফোন, ছবি ও পাসওয়ার্ড অনলাইনে শেয়ার করা যাবে না।'
+        ],
+        'from-purple-600 to-fuchsia-600'
+      );
+
+      const footer = renderChapterFooter(
+        7,
+        'আমি AI-এর একটি ব্যবহার, একটি সীমাবদ্ধতা এবং একটি নিরাপত্তা নিয়ম বলতে পারি।',
+        'AI ডেমো শিক্ষক/অভিভাবকের নিয়ন্ত্রণে হবে। শিশুর ব্যক্তিগত ছবি, কণ্ঠ বা তথ্য ব্যবহার করা যাবে না।',
+        'পরিবারের সঙ্গে আলোচনা করো—কোন অ্যাপ বা যন্ত্র AI ব্যবহার করতে পারে? কোনো ব্যক্তিগত তথ্য দেবে না।'
+      );
+
+      const sortCards = [
+        { id: 's1', text: '🗣️ ভয়েস সহকারী ও ভাষা অনুবাদ', isAI: true },
+        { id: 's2', text: '👟 নিজের হাতে জুতা পরা', isAI: false },
+        { id: 's3', text: '🖼️ ছবি চিনে সাজেশন দেওয়া', isAI: true },
+        { id: 's4', text: '❤️ ভালোবাসা ও অনুভূতি থাকা', isAI: false }
+      ];
+
+      return header + `
+        <div class="space-y-6">
+          <!-- GAME 7.1: AI vs Human Card Sorting -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-purple-300 shadow-md">
+            <span class="bg-purple-100 text-purple-900 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ১ • মানুষ না প্রযুক্তি (AI) কার্ড খেলা</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 mb-4">কোনটি AI-এর কাজ আর কোনটি মানুষের কাজ? বাছাই করো:</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${sortCards.map(card => `
+                <div class="p-4 rounded-2xl bg-purple-50/50 border-2 border-purple-200 flex flex-col justify-between gap-3">
+                  <div class="font-extrabold text-slate-900 text-lg">${card.text}</div>
+                  <div class="flex gap-2">
+                    <button onclick="c7CheckSort('${card.id}', true, ${card.isAI})"
+                      class="btn-3d flex-1 py-2 rounded-xl font-bold text-sm border-2 ${c7SortResults[card.id] === true ? 'bg-purple-600 text-white border-purple-800' : 'bg-white text-purple-900 border-purple-300'}">
+                      🤖 AI প্রযুক্তি
+                    </button>
+                    <button onclick="c7CheckSort('${card.id}', false, ${card.isAI})"
+                      class="btn-3d flex-1 py-2 rounded-xl font-bold text-sm border-2 ${c7SortResults[card.id] === false ? 'bg-emerald-600 text-white border-emerald-800' : 'bg-white text-emerald-900 border-emerald-300'}">
+                      🧑 মানুষ
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- GAME 7.2 & 7.3: AI Pattern Helper & Privacy Safety Shield -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- AI Pattern Recognition Mini-Lab -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-amber-300 shadow-md space-y-4">
+              <span class="bg-amber-100 text-amber-950 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ২ • AI প্যাটার্ন চেনা ও ভুল যাচাই</span>
+              <h3 class="text-xl font-extrabold text-slate-900">AI ছবি দেখে প্যাটার্ন শেখে। এই গোপন প্রাণীটির প্যাটার্ন দেখো:</h3>
+              <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200 text-center space-y-2">
+                <div class="text-3xl">👂 সুচালো কান • 🧶 উল বল খেলে • 🥛 দুধ পছন্দ করে</div>
+                <div class="text-xs font-bold text-slate-600">AI বলছে: এটি একটি বিড়াল বা কুকুর হতে পারে। তুমি কী বলো?</div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="c7PatternGuess='cat'; awardTaskStar('c7_pattern', 'AI প্যাটার্ন চেনা')"
+                  class="btn-3d p-3 rounded-2xl border-2 ${c7PatternGuess === 'cat' ? 'bg-emerald-100 border-emerald-500' : 'bg-slate-50 border-slate-200'} font-extrabold text-base">
+                  🐱 বিড়াল (সঠিক প্যাটার্ন!)
+                </button>
+                <button onclick="SoundFX.wrong(); showToast('AI-এর মতো ভুল হয়ে গেল!', 'সুচালো কান ও উল বল—এটি বিড়ালের প্যাটার্ন।', '🐶')"
+                  class="btn-3d p-3 rounded-2xl border-2 bg-slate-50 border-slate-200 font-extrabold text-base">
+                  🐶 কুকুর
+                </button>
+              </div>
+              <div class="bg-rose-50 p-3 rounded-2xl border border-rose-200 text-xs font-bold text-rose-900">
+                ⚠️ মনে রেখো: AI সবসময় সঠিক উত্তর দেয় না (মিথ্যা)। তাই বড়দের সঙ্গে যাচাই করতে হবে!
+              </div>
+            </div>
+
+            <!-- Online Privacy Shield -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-rose-300 shadow-md space-y-4">
+              <span class="bg-rose-100 text-rose-900 font-extrabold px-3 py-1 rounded-full text-xs">খেলা ৩ • অনলাইন গোপনীয়তা ঢাল 🛡️</span>
+              <h3 class="text-xl font-extrabold text-slate-900">কোন তথ্যগুলো অনলাইনে একদম গোপন রাখবে?</h3>
+              <div class="space-y-2.5">
+                ${[
+                  { id: 'addr', label: '🏠 নিজের বাড়ির ঠিকানা ও স্কুলের নাম', secret: true },
+                  { id: 'color', label: '🎨 প্রিয় রং (যেমন: নীল বা হলুদ)', secret: false },
+                  { id: 'pass', label: '🔑 পাসওয়ার্ড ও ফোনের নম্বর', secret: true }
+                ].map(item => `
+                  <div class="p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 flex items-center justify-between gap-2">
+                    <span class="font-bold text-sm text-slate-800">${item.label}</span>
+                    <div class="flex gap-1.5">
+                      <button onclick="c7CheckPrivacy('${item.id}', true, ${item.secret})"
+                        class="px-3 py-1 rounded-xl text-xs font-extrabold border-2 ${c7PrivacyAnswers[item.id] === true ? 'bg-rose-600 text-white border-rose-800' : 'bg-white text-rose-800 border-rose-300'}">
+                        🔒 গোপন রাখব
+                      </button>
+                      <button onclick="c7CheckPrivacy('${item.id}', false, ${item.secret})"
+                        class="px-3 py-1 rounded-xl text-xs font-extrabold border-2 ${c7PrivacyAnswers[item.id] === false ? 'bg-emerald-600 text-white border-emerald-800' : 'bg-white text-emerald-800 border-emerald-300'}">
+                        💬 বলা যায়
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      ` + footer;
+    }
+
+    function c7CheckSort(id, chosenAI, actualAI) {
+      if (chosenAI === actualAI) {
+        c7SortResults[id] = chosenAI;
+        SoundFX.correct();
+        renderActiveChapter();
+        if (c7SortResults.s1 === true && c7SortResults.s2 === false && c7SortResults.s3 === true && c7SortResults.s4 === false) {
+          awardTaskStar('c7_sort', 'মানুষ না প্রযুক্তি (AI) কার্ড বাছাই');
+        }
+      } else {
+        SoundFX.wrong();
+        showToast('আবার ভেবে দেখো!', 'এটি কি মানুষের কাজ নাকি কম্পিউটার/AI-এর?', '🤔');
+      }
+    }
+
+    function c7CheckPrivacy(id, chosenSecret, actualSecret) {
+      if (chosenSecret === actualSecret) {
+        c7PrivacyAnswers[id] = chosenSecret;
+        SoundFX.correct();
+        renderActiveChapter();
+        if (c7PrivacyAnswers.addr === true && c7PrivacyAnswers.color === false && c7PrivacyAnswers.pass === true) {
+          awardTaskStar('c7_privacy', 'অনলাইন নিরাপত্তা ও গোপনীয়তা রক্ষা');
+        }
+      } else {
+        SoundFX.wrong();
+        showToast('সাবধান Junior Coder!', 'ঠিকানা, ফোন বা পাসওয়ার্ড কখনো অনলাইনে দেওয়া যাবে না।', '🛡️');
+      }
+    }
+
+    /* ==========================================================================
+       15. CLASS 8: আমার প্রথম কোডিং প্রকল্প ও সনদ (Capstone Showcase & Certificate)
+       ========================================================================== */
+    function renderChapter8() {
+      const header = renderChapterHeaderCard(
+        8,
+        'আমার প্রথম কোডিং প্রকল্প',
+        'আজ মিনি শহরে সৃজনশীলতা মেলা! সবাই নিজের তৈরি গেম, অ্যানিমেশন বা কুইজ দেখাবে। এবার তোমার পালা! প্রকল্পের পরিকল্পনা করো, পরীক্ষা করো এবং তোমার Junior Coder সনদ অর্জন করো!',
+        [
+          'আগের ক্লাসের শেখা দক্ষতা ব্যবহার করে প্রকল্প বানাবে।',
+          'নিজের প্রকল্পের পরিকল্পনা ও কাজ ব্যাখ্যা করবে।',
+          'প্রকল্প পরীক্ষা করে অন্তত একটি উন্নয়ন করবে এবং উপস্থাপন করবে।'
+        ],
+        [
+          'প্রকল্পের নাম ও উদ্দেশ্য ঠিক করো।',
+          '৩ ধাপের Storyboard তৈরি করো: প্রথমে কী, তারপর কী, শেষে কী ঘটবে।',
+          'প্রোগ্রাম চালিয়ে পরীক্ষা করো ও ভুল ঠিক (Debug) করো।'
+        ],
+        'from-orange-500 to-amber-600'
+      );
+
+      const footer = renderChapterFooter(
+        8,
+        'আমি নিজের তৈরি প্রকল্প চালাতে, ব্যাখ্যা করতে এবং একটি উন্নয়ন দেখাতে পারি।',
+        'প্রকল্প অনলাইনে প্রকাশের আগে শিক্ষক/অভিভাবকের অনুমতি নেবে। অন্যের ব্যক্তিগত তথ্য যোগ করবে না।',
+        'পরিবারের কাউকে প্রকল্পটি দেখাও এবং তার একটি পরামর্শ শুনে উন্নতি করো।'
+      );
+
+      const p = appState.projectPlan;
+      const ref = appState.reflection;
+      const projectTypes = ['অ্যানিমেশন (Animation)', 'কুইজ গেম (Quiz)', 'রোবট পথ খেলা (Maze)'];
+
+      return header + `
+        <div class="space-y-6">
+          <!-- Interactive Project Planner Form -->
+          <div class="bg-white rounded-3xl p-5 sm:p-7 border-4 border-orange-300 shadow-md space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="bg-orange-100 text-orange-950 font-extrabold px-3 py-1 rounded-full text-xs">প্রকল্প পরিকল্পনা পাতা</span>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">তোমার সৃজনশীল কোডিং প্রকল্প সাজাও</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${projectTypes.map(t => `
+                  <button onclick="appState.projectPlan.type='${t}'; saveState(); SoundFX.click(); renderActiveChapter();"
+                    class="px-3 py-1.5 rounded-xl font-bold text-xs border-2 ${p.type === t ? 'bg-orange-500 text-white border-orange-700' : 'bg-orange-50 text-orange-900 border-orange-200'}">
+                    ${t}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-extrabold text-slate-700 mb-1">আমার প্রকল্পের নাম:</label>
+                <input type="text" value="${p.title}" oninput="appState.projectPlan.title=this.value; saveState();" placeholder="যেমন: মিনির মহাকাশ যাত্রা" class="w-full p-3 rounded-2xl border-2 border-slate-200 focus:border-orange-500 focus:outline-none font-bold bg-orange-50/30" />
+              </div>
+              <div>
+                <label class="block text-sm font-extrabold text-slate-700 mb-1">কে এটি ব্যবহার করবে/দেখবে?</label>
+                <input type="text" value="${p.who}" oninput="appState.projectPlan.who=this.value; saveState();" placeholder="যেমন: আমার বন্ধু, শিক্ষক ও মা-বাবা" class="w-full p-3 rounded-2xl border-2 border-slate-200 focus:border-orange-500 focus:outline-none font-bold bg-orange-50/30" />
+              </div>
+            </div>
+
+            <!-- 3-Step Storyboard Plan -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200">
+                <label class="block text-xs font-extrabold text-sky-900 mb-1">১. প্রথমে কী ঘটবে?</label>
+                <input type="text" value="${p.step1}" oninput="appState.projectPlan.step1=this.value; saveState();" placeholder="সবুজ পতাকা চাপলে..." class="w-full p-2.5 rounded-xl border border-sky-300 font-semibold text-sm bg-white" />
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200">
+                <label class="block text-xs font-extrabold text-amber-900 mb-1">২. তারপর কী ঘটবে?</label>
+                <input type="text" value="${p.step2}" oninput="appState.projectPlan.step2=this.value; saveState();" placeholder="চরিত্র হাঁটবে ও প্রশ্ন করবে..." class="w-full p-2.5 rounded-xl border border-amber-300 font-semibold text-sm bg-white" />
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                <label class="block text-xs font-extrabold text-emerald-900 mb-1">৩. শেষে কী ঘটবে?</label>
+                <input type="text" value="${p.step3}" oninput="appState.projectPlan.step3=this.value; saveState();" placeholder="তারা দেখাবে ও আনন্দে নাচবে!" class="w-full p-2.5 rounded-xl border border-emerald-300 font-semibold text-sm bg-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-extrabold text-slate-700 mb-1">আমি কীভাবে পরীক্ষা করব?</label>
+                <input type="text" value="${p.test}" oninput="appState.projectPlan.test=this.value; saveState();" placeholder="কোড চালিয়ে দেখব সব ঠিক কাজ করে কি না" class="w-full p-2.5 rounded-2xl border-2 border-slate-200 font-semibold text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-extrabold text-slate-700 mb-1">আমি কী উন্নত করব? (Debugging)</label>
+                <input type="text" value="${p.improve}" oninput="appState.projectPlan.improve=this.value; saveState();" placeholder="নতুন শব্দ ও সুন্দর পটভূমি যোগ করব" class="w-full p-2.5 rounded-2xl border-2 border-slate-200 font-semibold text-sm" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2">
+              <button onclick="exportToExcel()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-extrabold px-5 py-3 rounded-2xl border-2 border-sky-700 text-sm flex items-center gap-1.5">
+                <span>💾</span> প্রকল্প সেভ (Excel)
+              </button>
+              <button onclick="c8CompleteProject()" class="btn-3d bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-amber-950 font-extrabold px-6 py-3 rounded-2xl border-2 border-amber-600 shadow-[0_4px_0_#B45309] text-base flex items-center gap-2">
+                <span>🏆</span> প্রকল্প সম্পন্ন ও সনদ তৈরি করো!
+              </button>
+            </div>
+          </div>
+
+          <!-- End of Course Reflection -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-purple-200 shadow-md space-y-4">
+            <h3 class="text-xl font-extrabold text-purple-950 flex items-center gap-2">
+              <span>💭</span> কোর্স শেষে আমার প্রতিফলন
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-600 mb-1">আমার সবচেয়ে পছন্দের কাজ ছিল:</label>
+                <input type="text" value="${ref.favorite}" oninput="appState.reflection.favorite=this.value; saveState();" class="w-full p-2.5 rounded-xl border-2 border-purple-100 bg-purple-50/40 font-bold text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-600 mb-1">আমি সবচেয়ে গর্বিত কারণ:</label>
+                <input type="text" value="${ref.proud}" oninput="appState.reflection.proud=this.value; saveState();" class="w-full p-2.5 rounded-xl border-2 border-purple-100 bg-purple-50/40 font-bold text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-600 mb-1">কঠিন লেগেছিল, কিন্তু আমি পেরেছি:</label>
+                <input type="text" value="${ref.hardButDid}" oninput="appState.reflection.hardButDid=this.value; saveState();" class="w-full p-2.5 rounded-xl border-2 border-purple-100 bg-purple-50/40 font-bold text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-600 mb-1">পরেরবার আমি বানাতে চাই:</label>
+                <input type="text" value="${ref.nextTime}" oninput="appState.reflection.nextTime=this.value; saveState();" class="w-full p-2.5 rounded-xl border-2 border-purple-100 bg-purple-50/40 font-bold text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- PERSONALIZED COMPLETION CERTIFICATE -->
+          <div id="certificate-print-area" class="bg-gradient-to-br from-amber-50 via-white to-sky-50 rounded-3xl p-6 sm:p-10 border-8 border-double border-sky-500 shadow-2xl text-center space-y-4 relative">
+            <div class="inline-block bg-sky-600 text-white font-extrabold px-4 py-1 rounded-full text-xs tracking-widest uppercase">
+              VIBE CODING WITH AI • LEVEL 1: JUNIOR CODERS
+            </div>
+            <div class="text-5xl">🎓🌟🏆</div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-sky-950">অভিনন্দন, Junior Coder!</h2>
+            <p class="text-slate-600 font-bold text-base">এই সনদপত্র প্রদান করা হচ্ছে</p>
+            <div class="text-2xl sm:text-4xl font-extrabold text-indigo-700 border-b-4 border-dashed border-amber-400 inline-block px-8 py-1">
+              ${appState.studentName || 'প্রিয় Junior Coder'}
+            </div>
+            <p class="max-w-2xl mx-auto text-slate-700 font-semibold text-base leading-relaxed">
+              তুমি গল্প শুনেছ, কম্পিউটার ব্যবহার শিখেছ, কোড সাজিয়েছ, গেম ও অ্যানিমেশন বানিয়েছ এবং AI সম্পর্কে জেনেছ। তুমি মোট <span class="font-extrabold text-amber-600">${getTotalStars()}টি তারা ⭐</span> অর্জন করে <strong>“আমার প্রথম কোডিং বই — Level 1”</strong> সফলভাবে সম্পন্ন করেছ!
+            </p>
+            <div class="pt-3 flex flex-wrap items-center justify-center gap-6 text-sm font-bold text-slate-600">
+              <span>ব্যাচ: ${appState.studentBatch || 'Junior Coders Level 1'}</span>
+              <span>•</span>
+              <span>তারিখ: ${appState.studentDate}</span>
+            </div>
+            <div class="pt-4">
+              <button onclick="window.print()" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-extrabold px-6 py-2.5 rounded-2xl border-b-4 border-sky-800 text-sm">
+                🖨️ সনদপত্র প্রিন্ট / সেভ করো
+              </button>
+            </div>
+          </div>
+        </div>
+      ` + footer;
+    }
+
+    function c8CompleteProject() {
+      awardTaskStar('c8_project', 'প্রথম কোডিং প্রকল্প সম্পন্ন');
+      renderActiveChapter();
+      const cert = document.getElementById('certificate-print-area');
+      if (cert) cert.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ==========================================================================
+       16. MASTER CHAPTER ROUTER & INITIALIZATION
+       ========================================================================== */
+    function renderActiveChapter() {
+      const area = document.getElementById('chapter-content-area');
+      area.classList.remove('animate-pop');
+      void area.offsetWidth; // trigger reflow for smooth animation
+      area.classList.add('animate-pop');
+
+      switch (appState.currentChapter) {
+        case 0: area.innerHTML = renderChapter0(); break;
+        case 1:
+          area.innerHTML = renderChapter1();
+          setTimeout(initChapter1Canvas, 50);
+          break;
+        case 2: area.innerHTML = renderChapter2(); break;
+        case 3: area.innerHTML = renderChapter3(); break;
+        case 4: area.innerHTML = renderChapter4(); break;
+        case 5: area.innerHTML = renderChapter5(); break;
+        case 6: area.innerHTML = renderChapter6(); break;
+        case 7: area.innerHTML = renderChapter7(); break;
+        case 8: area.innerHTML = renderChapter8(); break;
+        default: area.innerHTML = renderChapter0();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateStarsDisplay();
+      renderNav();
+      renderActiveChapter();
+    });
+  </script>
+</body>
+</html>
